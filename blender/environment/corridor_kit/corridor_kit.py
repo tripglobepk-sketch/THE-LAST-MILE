@@ -23,6 +23,8 @@ from corridor_base import (_bsdf, _mat, _set, conifer_materials, heading_z,  # n
                            world_pos)
 from corridor_geom import (_strip_mesh, conifer, forest_strip, rain_streaks,  # noqa: F401
                            reflector_post, road_markings, road_ribbon)
-from corridor_fx import (add_bloom, add_point, add_spot, add_sun,  # noqa: F401
-                        configure_render, make_camera, place_object,
-                        set_world_fog)
+from corridor_fx import (add_bloom, add_film_finish, add_fog_glow,  # noqa: F401
+                        add_point, add_spot, add_sun, configure_render,
+                        make_camera, place_object, set_world_fog)
+from corridor_trees import (fir_library_available, load_fir_meshes,  # noqa: F401
+                           real_forest_strip)

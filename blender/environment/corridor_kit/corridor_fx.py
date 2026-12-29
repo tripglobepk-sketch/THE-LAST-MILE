@@ -123,11 +123,16 @@ def configure_render(scene, res=(960, 540), samples=32, exposure=0.0, denoise=Tr
     scene.render.fps = 24
 
 
-def add_bloom(scene, threshold=1.0, size=7, mix=-0.25):
-    """Compositor glare (BLOOM) for hot light cores: headlights, lamps, arcs.
+def add_film_finish(scene, bloom=None, fog_glow=None, dispersion=0.0,
+                    distort=0.0, vignette=0.0, grain=0.0):
+    """Real-camera finish: glare, then lens CA / distortion, vignette, grain.
 
-    Keeps glow local to the sources (QUALITY_STANDARDS A-02); does not wash
-    the frame. Render layers -> Glare (BLOOM) -> Composite.
+    bloom / fog_glow: dicts of Glare settings {"threshold": 1.0, "size": 6,
+    "mix": -0.60}. mix -1 = no effect, 0 = 50/50, +1 = effect only.
+    dispersion = chromatic aberration (0.0..0.05), distort = lens barrel
+    (negative = pincushion), vignette = 0..1 (0 = off), grain = 0..1.
+    Render Layers -> [Glare BLOOM] -> [Glare FOG_GLOW] -> Lens Distortion
+    -> vignette -> grain -> Composite.
     """
     scene.use_nodes = True
     nt = scene.node_tree
@@ -135,20 +140,101 @@ def add_bloom(scene, threshold=1.0, size=7, mix=-0.25):
     for n in list(nodes):
         nodes.remove(n)
     rl = nodes.new("CompositorNodeRLayers")
-    glare = nodes.new("CompositorNodeGlare")
-    glare.name = "Glare_Bloom"
-    glare.glare_type = "BLOOM"
-    glare.quality = "HIGH"
-    if hasattr(glare, "threshold"):
-        glare.threshold = float(threshold)
-    if hasattr(glare, "size"):
-        glare.size = int(size)
-    if hasattr(glare, "mix"):
-        glare.mix = float(mix)
+    cur = rl.outputs["Image"]
+
+    for name, kind, cfg in (("Glare_Bloom", "BLOOM", bloom),
+                            ("Glare_FogGlow", "FOG_GLOW", fog_glow)):
+        if not cfg:
+            continue
+        g = nodes.new("CompositorNodeGlare")
+        g.name = name
+        g.label = name
+        g.glare_type = kind
+        g.quality = "HIGH"
+        for attr in ("threshold", "size", "mix"):
+            if hasattr(g, attr) and attr in cfg:
+                setattr(g, attr, type(getattr(g, attr))(cfg[attr]))
+        links.new(cur, g.inputs["Image"])
+        cur = g.outputs["Image"]
+
+    if dispersion > 0.0 or distort != 0.0:
+        ld = nodes.new("CompositorNodeLensdist")
+        ld.name = "Lens_Distortion"
+        ld.use_fit = True
+        for key, val in (("Distortion", distort), ("Dispersion", dispersion)):
+            if key in ld.inputs:
+                ld.inputs[key].default_value = float(val)
+            elif hasattr(ld, key.lower()):
+                setattr(ld, key.lower(), float(val))
+        links.new(cur, ld.inputs["Image"])
+        cur = ld.outputs["Image"]
+
+    if vignette > 0.0:
+        w = scene.render.resolution_x
+        ellipse = nodes.new("CompositorNodeEllipseMask")
+        ellipse.name = "Vignette_Mask"
+        ellipse.mask_width = 0.98
+        ellipse.mask_height = 0.98
+        ellipse.mask_type = "ADD"
+        blur = nodes.new("CompositorNodeBlur")
+        blur.name = "Vignette_Blur"
+        blur.filter_type = "GAUSS"
+        bw = max(16, int(w * 0.11))
+        if blur.use_relative:
+            blur.factor_x = 11.0
+            blur.factor_y = 11.0
+        else:
+            blur.size_x, blur.size_y = bw, bw
+        links.new(ellipse.outputs["Mask"], blur.inputs["Image"])
+        mul = nodes.new("CompositorNodeMixRGB")
+        mul.name = "Vignette_Mul"
+        mul.blend_type = "MULTIPLY"
+        mul.inputs["Fac"].default_value = 1.0
+        links.new(cur, mul.inputs[1])
+        links.new(blur.outputs["Image"], mul.inputs[2])
+        mixv = nodes.new("CompositorNodeMixRGB")
+        mixv.name = "Vignette_Amount"
+        mixv.inputs["Fac"].default_value = float(max(0.0, min(1.0, vignette)))
+        links.new(cur, mixv.inputs[1])
+        links.new(mul.outputs["Image"], mixv.inputs[2])
+        cur = mixv.outputs["Image"]
+
+    if grain > 0.0:
+        # fine image noise from a legacy CLOUDS texture, blended softly
+        tex = bpy.data.textures.get("FX_FilmGrain") or bpy.data.textures.new(
+            "FX_FilmGrain", "CLOUDS")
+        tex.noise_scale = 0.004
+        tex.noise_depth = 0
+        tn = nodes.new("CompositorNodeTexture")
+        tn.name = "Grain_Texture"
+        tn.texture = tex
+        gm = nodes.new("CompositorNodeMixRGB")
+        gm.name = "Grain_Mix"
+        gm.blend_type = "OVERLAY"
+        gm.inputs["Fac"].default_value = float(max(0.0, min(1.0, grain)))
+        links.new(cur, gm.inputs[1])
+        links.new(tn.outputs["Color"], gm.inputs[2])
+        cur = gm.outputs["Image"]
+
     comp = nodes.new("CompositorNodeComposite")
-    links.new(rl.outputs["Image"], glare.inputs["Image"])
-    links.new(glare.outputs["Image"], comp.inputs["Image"])
-    return glare
+    links.new(cur, comp.inputs["Image"])
+    return comp
+
+
+def add_bloom(scene, threshold=1.0, size=7, mix=-0.25):
+    """Compositor glare (BLOOM) for hot light cores: headlights, lamps, arcs.
+
+    Keeps glow local to the sources (QUALITY_STANDARDS A-02); does not wash
+    the frame. Render layers -> Glare (BLOOM) -> Composite.
+    """
+    return add_film_finish(scene, bloom={"threshold": threshold, "size": size,
+                                         "mix": mix})
+
+
+def add_fog_glow(scene, threshold=1.5, size=7, mix=-0.80):
+    """Soft wide halo around very hot sources (wet air scatter)."""
+    return add_film_finish(scene, fog_glow={"threshold": threshold,
+                                           "size": size, "mix": mix})
 
 
 def place_object(obj, station, lateral, height=0.0):
