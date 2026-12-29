@@ -16,7 +16,7 @@
 | 1 | Is Actions enabled for this repository? | **Yes** | Two workflows started and ran on push: run `52548462922` (success) and run `52551198842` (success) |
 | 2 | Default branch | **`main`** | `GET /repos/...` returns `"default_branch": "main"` |
 | 3 | Is the repository public? | **Yes** | `"private": false`, `"visibility": "public"` |
-| 4 | Are pull-request workflows permitted? | **Not yet exercised** | The workflow has a `pull_request: [main]` trigger, but no PR has been opened yet. First PR will confirm |
+| 4 | Are pull-request workflows permitted? | **Yes, with no approval click** | PR #1 triggered run `52557293262` (`pull_request` event) immediately, and it **succeeded** |
 | 5 | Any Actions restrictions or approval requirements? | **None observed** | Jobs started without a manual approval step |
 | 6 | Workflow token permissions | **Read for the smoke job, write for one publish job** | The `publish-metrics` job pushed a commit to `agent2/metrics` successfully, so its `GITHUB_TOKEN` has `contents: write` on this repository |
 | 7 | Repository "Actions permissions" / allowed actions | **Cannot inspect** | `GET /repos/.../actions/permissions` returns **HTTP 401 "Requires authentication"**; the agent has no admin token |
@@ -31,6 +31,8 @@
 | [52548462922](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52548462922) | push to `agent2/bootstrap` | **success** — all 11 smoke steps, Blender 4.2.23 installed, Cycles CPU render, benchmarks, artifacts uploaded | about 2 min 10 s |
 | [52550008928](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52550008928) | push | smoke job **success**, publish job **failure** (non-fast-forward push; fixed in commit `b5dc07c`) | about 2 min |
 | [52551198842](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52551198842) | push | **success** — runner facts JSON written and metrics published to `agent2/metrics` | about 2 min |
+| [52556979359](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52556979359) | push (docs commits) | **success** | about 2 min |
+| [52557293262](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52557293262) | **pull_request** (PR #1) | **success** — proves PR workflows run without a manual approval | about 2 min |
 
 The failure in run `52550008928` is kept in this record on purpose: it is the
 evidence that the metrics publisher did **not** work on its first attempt, and it
