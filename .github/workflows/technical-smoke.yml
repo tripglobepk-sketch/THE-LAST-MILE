@@ -297,6 +297,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git config user.name "tlm-agent2-bot"
+          git config user.email "agent2@users.noreply.github.com"
+          # Build on top of whatever is already on the metrics branch, so the
+          # push is a fast-forward and never needs a force push.
+          git fetch origin "+refs/heads/agent2/metrics:refs/remotes/origin/agent2/metrics" || true
+          if git rev-parse --verify --quiet refs/remotes/origin/agent2/metrics >/dev/null; then
+            git checkout -q -B metrics-publish refs/remotes/origin/agent2/metrics
+          else
+            git checkout -q -B metrics-publish
+          fi
           mkdir -p metrics
           cp smoke-artifact/renders/smoke/*.json metrics/ 2>/dev/null || true
           rm -f metrics/*.log
@@ -304,8 +314,6 @@ jobs:
             echo "no new metrics"
             exit 0
           fi
-          git config user.name "tlm-agent2-bot"
-          git config user.email "agent2@users.noreply.github.com"
           git add metrics
           git commit -m "ci(metrics): runner measurements from run ${{ github.run_id }}"
           git push origin HEAD:agent2/metrics
