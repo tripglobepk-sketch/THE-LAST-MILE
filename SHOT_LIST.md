@@ -173,3 +173,109 @@ block. P3 = final block. Priority does not change the story order.
 | **Lighting requirements** | Both headlight beams (cool white, about 5500 K) do all key lighting: back edge of the bonnet lit, road glare, the zombie lit from the front-low as it enters the beam cone. Fog glows inside the beams. A thin cool sky fill so the zombie's silhouette never goes fully black before the light hits it. Rain streaks glint inside the cone. |
 | **VFX requirements** | Volumetric headlight cones in fog, rain streaks with motion blur, road mist kicked up by the car, small water droplets on the lens/hood, breath vapour from the zombie. No destruction. |
 | **Sound requirements** | Close engine note, rain hissing in the beam, low sub pulse (heartbeat-like, about 50 Hz) from 2.5 s, zombie's wet exhale at 3.2 s, wet shuffling steps at 3.8 s, intake gasp cut at 6.0 s (hard stop). |
+
+---
+
+## S08_IMPACT
+
+| Field | Requirement |
+|---|---|
+| **Shot ID** | S08_IMPACT (scene `SHOT_S08_IMPACT`, frames 1129–1248, 5.0 s; slow motion 0.5x) |
+| **Narrative purpose** | The shock of the film: the zombie impact in slow motion. Show the physical cost of the chase and the title's meaning. |
+| **Camera position** | Static 90° profile, 18 m from the lane centreline, 1.1 m above the road, at road station 710. Lens 75 mm. The car travels left to right through the frame. |
+| **Camera movement** | Locked-off with event shake only: impact at 0.8 s (slow time), windshield hit at 2.4 s, landing/roll-off at 3.2 s. Shake about 8 mm equivalent, decaying in 0.3 s. No pan, no zoom. |
+| **Lens suggestion** | 75 mm, f/2.8, focus on the lane centreline (impact point), background trees/fog compressed and soft; 1/48 shutter look (0.5 shutter) for the slow-motion clarity. |
+| **Duration** | 5.0 s = 120 frames (global 1129–1248). Time remap: 0.5x for 0.0–4.4 s (88 frames of screen time = 2.2 s of story time), 1.0x for 4.4–5.0 s. |
+| **Environment** | BLACKPINE CORRIDOR, station 700–720. Straight wet asphalt, broken centre line, forest wall and fog background, a reflector post at the left edge, rain. No props in the impact zone (kept clear for readability). |
+| **Characters and vehicles** | `VEH_GWAGON_01` (clean before impact; after impact: dented bonnet leading edge, cracked windshield spider pattern, blood on glass and grille, right front indicator cracked). `CHAR_WANDERER_01` (whole body visible; damage/impact shape keys active). |
+| **Animation requirements** | Car enters at 30 m/s (15 m/s in slow time) at frame 0. Impact at slow-time 0.8 s: the zombie is two steps into the lane, turning. Body contact, the torso compresses on the grille; pelvis and legs lift; head snaps forward then up; arms fly back over the bonnet. 1.2–2.2 s: torso rolls along the bonnet toward the windshield; arms and one leg trail. 2.4 s: shoulders and head strike the windshield base; glass webs outward (radial + concentric ring crack decal + sparkle); bonnet edge dents 3 cm. 2.6–3.2 s: body slides off to the right side (camera far side, briefly occluded by the car), lands on the road behind, tumbles and settles at 3.8 s. Car: yaw 6° right at 2.6 s, front wheels counter-steer, yaw recovers to 1.5° by 4.2 s; speed dips to about 26 m/s, then returns. Wipers start at 4.4 s, sweep at 5.0 s. |
+| **Lighting requirements** | Headlights (cool white) light the zombie from the front as it enters frame, then throw long shadows of the body over the bonnet. Tail lights and brake lights red. Cool blue night fill and backlight from fog. At the moment of impact, a brief low warm flare from the indicator/grille contact. Blood mist is lit from behind by the headlights (red glow). |
+| **VFX requirements** | Rigid-body zombie body (ragdoll or hand-keyed + cloth sim on strips), impact deformation, blood mist burst (fine particle spray + hanging droplets in slow motion), blood spray onto bonnet and windshield, glass spider-crack decal (animated reveal, no full shatter), wiper smear decal reveal, loose gravel kicked up from the road at impact, water spray, rain frozen in slow motion. No fire, no explosion. |
+| **Sound requirements** | Slow-motion sound design: rain and engine ducked and pitched down, muffled low impact thud at 0.8 s, body roll thumps at 1.4 s and 2.0 s, sharp glass crack at 2.4 s, rising tonal drone from 2.6 s, wiper motor start at 4.4 s; at 4.4 s (speed returns) sound slams back to full level: engine, rain, tire hiss. |
+
+---
+
+## S09_BLOOD_AND_RAIN
+
+| Field | Requirement |
+|---|---|
+| **Shot ID** | S09_BLOOD_AND_RAIN (scene `SHOT_S09_BLOOD_AND_RAIN`, frames 1249–1440, 8.0 s) |
+| **Narrative purpose** | Show the aftermath of the impact and bring the monster onto the road, directly behind the car. Restart the chase at a higher level of danger. |
+| **Camera position** | Rear-quarter tracking camera, 4.0 m behind and 2.5 m to the left (driver's side rear) of the G-Wagon, 1.6 m above the road. Road station 720–830. Lens 32 mm, looking forward past the car toward the monster behind it (the monster appears behind the car from the camera's view). |
+| **Camera movement** | Tracks the car at its speed with a soft lag: the distance grows from 4.0 m to 5.2 m during 0–2 s as the car accelerates, then holds. Slight handheld-style sway (about 1 cm at 0.5 Hz) plus event shake at every knuckle strike (about 3.0 s, 3.8 s, 4.6 s, 5.4 s, 6.2 s, 7.0 s). No pan, 2° slow tilt up at 4.0–6.0 s as the creature rises. |
+| **Lens suggestion** | 32 mm, f/2.8, focus on the car's rear glass / tail lights (4–5 m), monster soft at 15–40 m but readable, fog deep. |
+| **Duration** | 8.0 s = 192 frames (global 1249–1440). |
+| **Environment** | BLACKPINE CORRIDOR, station 720–830. Wet asphalt, dense forest, fog thickened by tire spray and dust from the creature's footfalls, broken centre line, reflector posts. |
+| **Characters and vehicles** | `VEH_GWAGON_01` (damaged state: cracked windshield with spider pattern, blood smear, dented bonnet edge, wipers on). `CHAR_COLOSSUS_01` (full body, running on the road behind the car). |
+| **Animation requirements** | Car accelerates from 26 m/s to 32 m/s over 0–3 s, then holds; wheel spin, suspension and body motion; wipers sweep once at 0.6 s, once at 2.0 s, once at 3.4 s (each smear visibly drags red across the cracked glass). COLOSSUS: emerges from the fog at about 1.0 s (0–1.5 s, only the shape), rises on three limbs with its right forelimb reaching forward; knuckle-run cycle at about 33 m/s, each strike matching the ground-shake beats; forelimb reaches toward the camera at 5.6 s and passes about 0.8 m under/left of the lens; head lowers, jaws open at 6.6 s and it roars at 7.0–8.0 s. Gap to the car grows from about 12 m to 26 m. |
+| **Lighting requirements** | Tail lights (red) light the spray and the road behind the car. Headlights from the car wash forward and are not visible; their back-spill lights the fog in front of the monster. Cool blue night ambience with a faint brighter fog patch behind the creature (rim/silhouette). At 6.6 s the roar frame has warm amber eye glints and faint breath vapour lit from behind. Blood smears on the glass catch red from the tail lights. |
+| **VFX requirements** | Wiper smear (animated decal reveal + droplets), blood on glass, cracked windshield sparkle, tire spray sheets, monster footfall dust and asphalt spall, fog turbulence, breath mist, rain, camera shake, wipers throwing water. No new destruction of the car; light damage carry-over only. |
+| **Sound requirements** | Wipers squeaking and smearing (0.6 s, 2.0 s, 3.4 s), engine climbing through two gears, rhythmic knuckle thumps on asphalt (sub-bass with metal rattle), chain/body rattle, air intake of the creature at 6.6 s, full roar at 7.0–8.0 s (cut into S10). |
+
+---
+
+## S10_HIGHWAY_BREAKS
+
+| Field | Requirement |
+|---|---|
+| **Shot ID** | S10_HIGHWAY_BREAKS (scene `SHOT_S10_HIGHWAY_BREAKS`, frames 1441–1656, 9.0 s) |
+| **Narrative purpose** | The largest destruction set-piece. The monster breaks the road itself; the car jumps the rupture. This is the film's proof of believable physics. |
+| **Camera position** | Ground-level wide, 0.5 m above the asphalt, 4 m outside the left-hand asphalt edge on the forest-side shoulder, looking back up the road toward the approaching car. Road station 830, looking toward station 930. Lens 22 mm. |
+| **Camera movement** | Static. Event shake only: creature's forelimb slam at 2.0 s (strong, 12 mm equivalent, 0.6 s decay), car landing at 4.8 s (8 mm, 0.4 s), second slam at 6.8 s (10 mm, 0.5 s). Final tilt up 18° from 7.2 s to 8.8 s following the dust and the creature's chest. |
+| **Lens suggestion** | 22 mm, f/4, focus on the road at station 845–860 (where the car lands), depth of field deep so both the car and the monster stay readable; fog and forest soft in the deep background. |
+| **Duration** | 9.0 s = 216 frames (global 1441–1656). |
+| **Environment** | BLACKPINE CORRIDOR, station 830–930. Straight stretch of wet two-lane asphalt; forest wall with a rock cut and boulder field behind the treeline on the left (station 880–910); lifting slabs and rubble are generated by the destruction sim; fog lit by headlights; pre-dawn sky not yet visible (still deep night). |
+| **Characters and vehicles** | `VEH_GWAGON_01` (car approaches from the background toward the camera, passes the camera side at 5.2–5.6 s, exits frame left/behind; airborne 3.6–4.8 s). `CHAR_COLOSSUS_01` (full body, behind the car, both forelimbs used for the slam). |
+| **Animation requirements** | Car: 30 m/s along the lane centre; at 3.6 s hits the first lifted slab (ramp of about 8°), leaves the ground; airborne 3.6–4.8 s (1.2 s of screen time, real time — no time remap), peak wheel clearance 0.6 m at 4.2 s, nose up 6° then level; lands at 4.8 s with suspension bottoming (5 cm), spray burst, rear twitch 4°, recovers by 5.4 s, exits frame left. COLOSSUS: closes from 60 m to 10 m behind the car; at 2.0 s plants both forelimbs (ahead of its body, low), the road cracks in a line from its hands toward the camera and the slabs tilt up; at 6.8 s second slam into the crater; at 7.2–8.8 s it straightens up, chest filling the top of the frame, head lowering toward the camera/after the car. |
+| **Lighting requirements** | Headlights (cool white) sweep the road, the slabs and the dust toward the camera as the car approaches. After the car passes, the monster's slam dust is lit from the front by headlight back-spill and from above by cool night skylight; tail lights red on the dust. The second slam reveals the creature's chest lit from below by a faint amber glow (the eye reflection / headlights behind the camera) — keep it subtle and motivated. Fog and dust glow. |
+| **VFX requirements** | Road rupture simulation (slabs with thickness, tilt and displacement, cracks with dark depth, rubble pieces 0.1–1.2 m, dust wave, asphalt grit spray), airborne car dust/water trail, landing spray burst, second slam crater dust, boulder and debris arcs with real silhouettes, camera shake, rain continuing. No fire or explosion. |
+| **Sound requirements** | Crack line ripping through asphalt (2.0–2.6 s), deep forelimb boom, slabs grinding and collapsing, debris rain on metal and road, muffled engine over the jump, landing thump and suspension clunk at 4.8 s, tire re-grip squeal, second slam and rubble tumble, creature exhale, engine fading left. |
+
+---
+
+## S11_THE_LAST_MILE
+
+| Field | Requirement |
+|---|---|
+| **Shot ID** | S11_THE_LAST_MILE (scene `SHOT_S11_THE_LAST_MILE`, frames 1657–1896, 10.0 s) |
+| **Narrative purpose** | Climax and escape. The car reaches the tunnel; the monster's lunge brings down the hillside and seals the portal. The chase ends. |
+| **Camera position** | High wide tracking camera, 4 m above road level, 30 m to the right of the road centreline on the hillside side, about 70 m from the tunnel portal at start. Road station 930–1200 (portal at station 1200). Lens 30 mm. |
+| **Camera movement** | Tracks right to left (screen direction) along the hillside for 0–7.5 s at about 8 m/s, moving from 70 m down to about 28 m from the portal, with a slow push-in of 6 m from 6.0 s to 9.6 s. Final stop at 9.8 s. Event shake: hillside impact at 3.4 s (small), rockfall start at 6.0 s (moderate, 0.8 s decay), large boulder landings at 6.6 s and 7.2 s. No pan. |
+| **Lens suggestion** | 30 mm, f/4, focus on the portal (28–70 m), deep depth of field, dawn sky and fog soft; the headlights and tail lights must read as small hot points. |
+| **Duration** | 10.0 s = 240 frames (global 1657–1896). |
+| **Environment** | BLACKPINE CORRIDOR, station 930–1200. The road climbs very slightly toward the tunnel portal cut into a rock hillside (portal opening about 11 m wide x 6 m high, concrete portal frame, black interior with tunnel wall lights at 15 m intervals). Forest thins near the portal, rock face above the portal (for the rockfall), pre-dawn blue-grey sky with fog, light rain, wet road. |
+| **Characters and vehicles** | `VEH_GWAGON_01` (damaged, headlights blazing, tail lights red; enters tunnel at 4.6 s, disappears into the dark by 5.2 s; tail lights glow through the dust until 7.4 s, then hidden). `CHAR_COLOSSUS_01` (bursts from the left treeline at 3.0 s, lunges at the portal at 4.6–5.6 s, forelimb driven into the portal mouth, thrown back by the rockfall, ends half-buried at the left edge of the sealed portal, one amber eye visible in the shadow). |
+| **Animation requirements** | Car: 32 m/s along the lane centre, small lane correction at 2.0 s, enters the portal at 4.6 s, brake lights flicker in the tunnel at 5.5 s (optional), tail lights occluded by falling rock at 7.4 s. COLOSSUS: gallop with a slight left list at 3.0–3.6 s, shoulder hits the hillside left of the portal at 3.4 s (rock dust); at 4.6 s it plants its right forelimb into the tunnel mouth (forelimb penetrates about 2.5 m, claws scrape the concrete edge); rock face breaks from 5.6 s; at 5.8 s the creature pulls its arm back, roaring; boulders and rubble fall 5.8–8.6 s (rigid body pieces 0.3–2.5 m, about 40–60 significant pieces plus debris particles); portal fully sealed by 8.4 s; dust rises and drifts; creature settles at 8.8 s. |
+| **Lighting requirements** | Pre-dawn sky (cool blue-grey, about 10–30 lux equivalent) as soft top/back light on the hillside, road and dust; car headlights and tail lights as the only warm-hot accents; a warm sodium work light inside the tunnel (about 2700 K) that spills out at the portal and is cut off when the rockfall seals it (0.4 s falloff at 6.4 s); dust lit by the dawn sky; the final frame is low-key: pale rock, dark portal shadow, one small amber eye glint. |
+| **VFX requirements** | Hillside impact dust, concrete gouge and chips from the forelimb, rock face fracture and collapse (boulders, rubble, rolling stones, dust plumes), portal dust cloud rolling toward the camera, rain, slight lens water, fog in the dawn light, small debris bouncing down the road, tail-light glow through dust. No fire, no explosion, no sparks. |
+| **Sound requirements** | Roar at 2.6–3.6 s, engine echoing in the tunnel at 4.6–5.4 s (short), concrete gouge scrape, rock crack and collapse (layered booms, stone impacts, tumbling rubble) from 5.6 s to 8.8 s, dust hiss, last stones at 8.6–9.4 s, dawn wind, rain easing. |
+
+---
+
+## S12_TITLE_CARD
+
+| Field | Requirement |
+|---|---|
+| **Shot ID** | S12_TITLE_CARD (scene `SHOT_S12_TITLE_CARD`, frames 1897–2016, 5.0 s) |
+| **Narrative purpose** | Let the audience breathe. Show the sealed portal in the dawn, place the title, and end on dread. |
+| **Camera position** | Static, 1.6 m above the road, 35 m from the sealed portal, 4 m to the right of the road centreline. Road station 1165. Lens 50 mm. |
+| **Camera movement** | Locked-off with a very slow push-in of 0.3 m over 5.0 s. No shake. |
+| **Lens suggestion** | 50 mm, f/4, focus on the portal rockfall, foreground road and fog soft. |
+| **Duration** | 5.0 s = 120 frames (global 1897–2016). |
+| **Environment** | BLACKPINE CORRIDOR, station 1165 looking at the sealed portal (station 1200). Rubble pile across the portal, dawn fog drifting, wet road with faint reflection of the sky, faint rain, tail light glow seeping through a gap in the rock (fades by 1.5 s). No creature visible except one amber eye glint in the shadow. |
+| **Characters and vehicles** | `VEH_GWAGON_01` (only as a faint red tail light glow through a rock gap at 0.0–1.5 s, then occluded). `CHAR_COLOSSUS_01` (only one small amber eye glint in the portal shadow; optional, must read as an eye, not a lamp). Title overlay `THE LAST MILE`. |
+| **Animation requirements** | Dust and fog drift (slow noise-driven movement), last small stones settle (2 stones at 0.6 s and 1.4 s), tail light glow fades at 1.5 s, the eye glint blinks once at 3.6 s and stays visible to the fade. Title: fade in over 0.6 s starting at 1.8 s, hold to 4.2 s, fade out with the frame over 0.6 s. Fade to black 4.4–5.0 s. |
+| **Lighting requirements** | Soft pre-dawn sky light on the rockfall and fog (cool blue-grey), dark portal shadow with no tunnel light, faint red seep at the rock gap (0.0–1.5 s), small amber eye glint (about 1800 K, low intensity, very small area). Title in off-white (about 90% white, slight warm bias), legible over the mid-tone rock and fog. |
+| **VFX requirements** | Drifting fog and dust, a few falling dust particles, last stone settle, tail light seep glow through dust, title overlay (compositor or final edit; decide in animatic), film fade to black. No blood, no fire. |
+| **Sound requirements** | Low wind, dust trickle, last small stones, a low title pulse (about 45 Hz, 1.5 s) at 1.8 s, distant fading roar tail from 3.0 s to 4.6 s, silence at 5.0 s. |
+
+---
+
+## Shot dependencies and production notes
+
+- **Shared world dependency:** all shots use the `MASTER_BLACKPINE_CORRIDOR` world layout and the same asset library. No shot depends on another shot's `.blend`.
+- **Continuity anchors:** damage state (S02–S07 clean; S08 impact; S09–S12 damaged), rain (S01–S10), wipers (S09), pre-dawn light (S11–S12).
+- **Highest-risk shots (technical):** S08 (ragdoll body + blood + glass), S10 (road rupture + car jump), S11 (rockfall + portal). Prototype these first after the animatic.
+- **Lowest-risk shots:** S01, S02, S12.
+- **Change control:** duration, lens or camera-move changes must be updated here, in `STORYBOARD.md`, and in `PRODUCTION_STATE.md` in the same pull request.
+- Totals: 12 shots, 2016 frames, 84.0 s. Check: 192 + 120 + 168 + 192 + 144 + 168 + 144 + 120 + 192 + 216 + 240 + 120 = 2016.
