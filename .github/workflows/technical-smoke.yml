@@ -1,0 +1,261 @@
+# ============================================================
+# THE LAST MILE — Technical Smoke (Agent 2, Mission 1)
+#
+# Purpose: prove the pipeline works before any production render.
+#   1. report the real runner hardware
+#   2. install Blender 4.2 LTS and verify the executable
+#   3. run a headless Blender Python smoke test (Cycles, CPU, tiny res)
+#   4. measure Cycles CPU render cost at several sample counts and sizes
+#   5. run the world helper self-test and the shot-list station check
+#   6. upload logs, the test image and the metrics JSON as artifacts
+#
+# This workflow never renders film frames.
+# Least privilege: the workflow reads the repository. Only the small
+# "publish-metrics" job writes, and only to the agent2/metrics branch.
+# ============================================================
+name: Technical Smoke
+
+on:
+  push:
+    branches:
+      - agent2/bootstrap
+      - "agent2/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      bench:
+        description: "Run the full render cost benchmark matrix"
+        type: boolean
+        default: true
+      samples:
+        description: "Extra sample count for the 1920x1080 cost probe"
+        type: number
+        default: 16
+
+permissions:
+  contents: read
+
+concurrency:
+  group: technical-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LM_BLENDER_VERSION: "4.2.23"
+  LM_TOOLS_DIR: ${{ github.workspace }}/lm_tools
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  smoke:
+    name: Runner facts, Blender install, smoke test, benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Report runner facts
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "### Runner facts" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Item | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          uname -a
+          . /etc/os-release
+          echo "OS: $PRETTY_NAME"
+          IMAGE="${ImageOS:-unknown}-${ImageVersion:-unknown}"
+          echo "RUNNER_IMAGE=$IMAGE"
+          CPU_MODEL=$(awk -F: '/model name/ {print $2; exit}' /proc/cpuinfo | sed 's/^ *//')
+          NPROC=$(nproc)
+          MEM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+          MEM_GIB=$(awk -v k="$MEM_KB" 'BEGIN {printf "%.1f", k/1048576}')
+          DISK=$(df -h --output=size,avail / | tail -1 | tr -s ' ')
+          PY=$(python3 --version 2>&1)
+          echo "CPU: $CPU_MODEL ($NPROC logical cores)"
+          echo "RAM: ${MEM_GIB} GiB"
+          echo "DISK root: $DISK"
+          echo "PYTHON: $PY"
+          {
+            echo "| OS | $PRETTY_NAME |"
+            echo "| Runner image | $IMAGE |"
+            echo "| CPU | $CPU_MODEL |"
+            echo "| Logical cores | $NPROC |"
+            echo "| RAM | ${MEM_GIB} GiB |"
+            echo "| Disk (size, avail) | $DISK |"
+            echo "| Python | $PY |"
+            echo "| Blender target | $LM_BLENDER_VERSION LTS |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "### Runner summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CPU model: $CPU_MODEL" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Logical cores: $NPROC" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Blender 4.2 LTS (bootstrap script)
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          bash scripts/utilities/setup_env.sh
+          echo "SETUP_SECONDS=$(( $(date +%s) - start ))" | tee -a "$GITHUB_ENV"
+          {
+            echo "### Blender install"
+            echo "- setup seconds: $(( $(date +%s) - start ))"
+            echo "- binary: ${BLENDER_BIN:-unknown}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify Blender executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BLENDER_BIN:?BLENDER_BIN not set by setup_env.sh}"
+          test -x "$BLENDER_BIN"
+          "$BLENDER_BIN" --version | tee blender_version.txt
+          "$BLENDER_BIN" --version | head -n1 | grep -q "Blender ${LM_BLENDER_VERSION}" \
+            || { echo "Blender version mismatch"; exit 1; }
+
+      - name: World helper self-test and shot-list station check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/scene_generation/world_helper.py --self-test 2>&1 | tee world_helper_selftest.log
+          python3 scripts/scene_generation/world_helper.py --check-shot-list SHOT_LIST.md 2>&1 | tee world_helper_shotlist.log
+
+      - name: Blender smoke test (Cycles CPU, cube, tiny resolution)
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BLENDER_BIN:?}"
+          mkdir -p renders/smoke
+          start=$(date +%s)
+          "$BLENDER_BIN" -b --factory-startup --python-exit-code 1 \
+            --python scripts/rendering/blender_smoke_test.py -- \
+            --scene smoke --label smoke_160x90_s8 --width 160 --height 90 --samples 8 \
+            --out-dir renders/smoke 2>&1 | tee renders/smoke/smoke_160x90_s8.log
+          seconds=$(( $(date +%s) - start ))
+          grep -q "SMOKE_TEST_OK" renders/smoke/smoke_160x90_s8.log || { echo "smoke test did not report OK"; exit 1; }
+          test -s renders/smoke/smoke_160x90_s8.png || { echo "smoke image missing"; exit 1; }
+          echo "SMOKE_STEP_SECONDS=$seconds" | tee -a "$GITHUB_ENV"
+          {
+            echo "### Smoke test"
+            echo "- result: PASS"
+            echo "- wall time: ${seconds}s (includes Blender startup)"
+            echo "- image: renders/smoke/smoke_160x90_s8.png"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Render cost benchmarks (Cycles CPU)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.bench }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BLENDER_BIN:?}"
+          SAMPLES_1080="${SAMPLES_1080:-16}"
+          mkdir -p renders/smoke
+          run() { # scene label w h samples
+            local scene="$1" label="$2" w="$3" h="$4" spp="$5"
+            local start end
+            start=$(date +%s)
+            "$BLENDER_BIN" -b --factory-startup --python-exit-code 1 \
+              --python scripts/rendering/blender_smoke_test.py -- \
+              --scene "$scene" --label "$label" --width "$w" --height "$h" --samples "$spp" \
+              --out-dir renders/smoke 2>&1 | tee "renders/smoke/$label.log"
+            end=$(date +%s)
+            grep -q "SMOKE_TEST_OK" "renders/smoke/$label.log" || { echo "FAILED: $label"; exit 1; }
+            echo "### $label: $(( end - start ))s wall" >> "$GITHUB_STEP_SUMMARY"
+          }
+          run smoke     smoke_320x180_s32       320  180  32
+          run corridor  corridor_320x180_s8     320  180  8
+          run corridor  corridor_320x180_s32    320  180  32
+          run corridor  corridor_640x360_s16    640  360  16
+          run corridor  corridor_960x540_s16    960  540  16
+          run corridor  corridor_1280x720_s16   1280 720  16
+          run corridor  "corridor_1920x1080_s${SAMPLES_1080}" 1920 1080 "$SAMPLES_1080"
+        env:
+          SAMPLES_1080: ${{ github.event_name == 'workflow_dispatch' && inputs.samples || 16 }}
+
+      - name: Chunk size calculation from measured numbers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/rendering/chunk_math.py --metrics-dir renders/smoke \
+            --out renders/smoke/chunk_plan.json 2>&1 | tee renders/smoke/chunk_math.log
+
+      - name: Write metrics summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os
+          rows = []
+          for path in sorted(glob.glob("renders/smoke/*.json")):
+              try:
+                  d = json.load(open(path))
+              except Exception as exc:
+                  rows.append("| %s | unreadable: %s |" % (os.path.basename(path), exc)); continue
+              if "render_seconds" not in d:
+                  continue
+              rows.append("| %s | %dx%d | %d | %.2f | %s |" % (
+                  d.get("label"), d.get("width"), d.get("height"), d.get("samples", 0),
+                  d.get("render_seconds"), "CPU"))
+          print("\n### Measured Cycles CPU render times\n")
+          print("| Test | Resolution | Samples | Render seconds | Device |")
+          print("|---|---|---|---|---|")
+          for r in rows:
+              print(r)
+          if os.path.exists("renders/smoke/chunk_plan.json"):
+              d = json.load(open("renders/smoke/chunk_plan.json"))
+              print("\n### Proposed chunk sizes (from measurement)\n")
+              for tier, info in d.get("tiers", {}).items():
+                  print("- Tier %s: %s s/frame estimated at 1080p %sspp -> %d frames per chunk (%s min target)"
+                        % (tier, info["seconds_per_frame"], info["samples"], info["frames_per_chunk"],
+                           info["target_minutes"]))
+          PY
+
+      - name: Upload artifacts (image, logs, metrics)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: technical-smoke-${{ github.run_id }}
+          path: |
+            renders/smoke
+            world_helper_selftest.log
+            world_helper_shotlist.log
+            blender_version.txt
+          retention-days: 3
+          if-no-files-found: warn
+
+  publish-metrics:
+    name: Publish metrics JSON to agent2/metrics
+    needs: smoke
+    if: ${{ always() && needs.smoke.result == 'success' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download metrics artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: technical-smoke-${{ github.run_id }}
+          path: smoke-artifact
+
+      - name: Commit metrics JSON to agent2/metrics
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p metrics
+          cp smoke-artifact/renders/smoke/*.json metrics/ 2>/dev/null || true
+          rm -f metrics/*.log
+          if [ -z "$(git status --porcelain metrics)" ]; then
+            echo "no new metrics"
+            exit 0
+          fi
+          git config user.name "tlm-agent2-bot"
+          git config user.email "agent2@users.noreply.github.com"
+          git add metrics
+          git commit -m "ci(metrics): runner measurements from run ${{ github.run_id }}"
+          git push origin HEAD:agent2/metrics
