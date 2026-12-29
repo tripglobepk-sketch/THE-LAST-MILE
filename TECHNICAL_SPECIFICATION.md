@@ -53,7 +53,10 @@ designed for GitHub Actions runners and other machines with Blender 4.2 LTS.
 | Artifact storage (GitHub Free plan) | 500 MB per account, shared with Packages | DOCS |
 | Default artifact/log retention | 90 days (public repo; can be set to 1 day) | DOCS |
 | Prior measured result (team's own project) | 1280×720, Cycles CPU, 32 samples, dusty rooftop: 20-frame chunks took 12.9–45.5 min; slowest job = 45.5 min | VERIFIED (measured) |
-| This film's 1080p render time per frame | Unknown | TO VERIFY |
+| **Measured runner (2026-12-29, run 52551198842)** | **Ubuntu 26.04.1 LTS**, image `ubuntu26` 20261214.36.1, **AMD EPYC 9V74, 4 logical cores**, **15.61 GiB RAM**, 3.0 GiB swap, **92.2 GB free disk**, Python 3.14.4. No GPU | **VERIFIED (measured on the runner)** |
+| Blender install on the runner | 19 s for the 350 MB download + extract; no extra system libraries needed | **VERIFIED** |
+| Stand-in corridor probe at 1080p | 16 samples + OIDN, CPU: **54.44 s/frame** on one runner instance, **84.90 s/frame** on another (same commit). Peak RSS 1.96 GB. **Run-to-run variance about 1.55×** | **VERIFIED (measured, not a film shot)** |
+| This film's real 1080p cost per frame | Unknown until a real shot is built; the stand-in is a lower bound | **TO VERIFY per shot** |
 
 **Budget rule:** artifact storage is the tight limit (500 MB account-wide, shared with
 other projects in this GitHub account). Frame artifacts are large. Therefore: frame
@@ -65,10 +68,10 @@ Release.
 
 | Tool | Version | Where | Tag |
 |---|---|---|---|
-| Blender | 4.2 LTS, portable Linux x64 build `4.2.23` (same build used by the team's prior project; TAR `blender-4.2.23-linux-x64.tar.xz`) | Downloaded to `/tmp/lm_tools/blender` by the bootstrap script | VERIFIED source URL pattern + prior use; Agent 2 re-tests |
+| Blender | 4.2 LTS, portable Linux x64 build `4.2.23` (`blender-4.2.23-linux-x64.tar.xz`, 350,707,672 B) | Installed by `scripts/utilities/setup_env.sh` into `$HOME/lm_tools` (override with `LM_TOOLS_DIR`) | **VERIFIED**: downloaded on the runner and on the agent VM; `blender --version` = `4.2.23 LTS`, build hash `d0cbe84903e8`. It is the newest 4.2.x on `download.blender.org` |
 | MPFB (MakeHuman plugin) | 2.0.18 (zip from extensions.blender.org) | Optional, only if used for the zombie base mesh | Prior use; TO VERIFY for this film |
 | FFmpeg | 7.x (runner: `apt-get install ffmpeg` or static build) | Assembly job | TO VERIFY on runner |
-| Python | Blender 4.2 bundles Python 3.11; pipeline scripts use only Blender's bundled Python plus stdlib, or system `python3` (3.12) for non-Blender tasks | — | TO VERIFY |
+| Python | Blender 4.2 bundles Python **3.11.7**; the runner image provides **3.14.4**; the agent VM provides 3.12.3. Pipeline scripts use only the bundled Python inside Blender plus stdlib, or system `python3` outside it | — | **VERIFIED** |
 | GitHub Actions actions | `actions/checkout@v4`, `actions/upload-artifact@v4`, `actions/download-artifact@v4` (pinned as in prior project) | Workflows | Prior use |
 
 Blender is **not** committed to git. A bootstrap script installs it in each job (about 1–3
@@ -300,15 +303,20 @@ updates this section, and is noted in the PR description with the affected shots
   `tier`, `samples`, `res`, `seed`, `expected_files`).
 - Chunk size is set per shot from measured time per frame:
 
-  | Tier | Target chunk wall time | Frames per chunk (starting point) | Job timeout |
+  | Tier | Target chunk wall time | Frames per chunk (measured starting point) | Job timeout |
   |---|---|---|---|
-  | A (heavy: S02, S04, S06, S07, S08, S09, S10, S11) | ≤ 75 min | 12–20 | 240 min |
-  | B (S01, S03, S05) | ≤ 75 min | 20–30 | 240 min |
-  | C (S12) | ≤ 60 min | all 120 frames in one job if measured ≤ 60 min, else split | 240 min |
+  | A (heavy: S02, S04, S06, S07, S08, S09, S10, S11) | ≤ 75 min | **6** (measured lower bound 10 on the stand-in scene) | 330 min |
+  | B (S01, S03, S05) | ≤ 75 min | **8** (measured lower bound 13) | 330 min |
+  | C (S12) | ≤ 60 min | **12** (measured lower bound 11 at 96 spp) | 330 min |
 
-  Default starting point: **16 frames per chunk** for tier A, **24** for tier B. Agent 2
-  recalibrates after the first timed test render of each shot and records the result in
-  `docs/production/RENDER_CALIBRATION.md` (to be created).
+  **Recalibrated in Mission 1 from real runner measurements** (see
+  `docs/production/RENDER_CALIBRATION.md`): a 1920×1080 Cycles CPU frame of a stand-in
+  corridor scene costs **54.44 s at 16 samples on a fast instance and 84.90 s on a slow
+  one** (peak RSS 1.96 GB). Planning uses the slow value: linear scaling to 128 samples
+  gives 679 s/frame, i.e. 6 frames per 75-minute chunk on that cheap scene. The real shots
+  will be heavier, so the production start values are conservative (6 tier A, 8 tier B,
+  12 tier C) and every shot is re-measured before its chunk size is fixed.
+  `scripts/rendering/chunk_math.py` does this calculation from measured JSON.
 - Hard cap: no job is allowed to reach the 6-hour runner limit. Every job sets
   `timeout-minutes` (≤ 330) and renders with a resumable per-frame loop.
 - Concern to verify: with instanced forest + volumetrics + 16 samples, 1080p Cycles CPU may cost
@@ -451,8 +459,9 @@ plan is missing, duplicated or fails its checksum.
 | Repository | `tripglobepk-sketch/THE-LAST-MILE`, public (Decision D-001) |
 | Agent 1 access | GitHub app connection to `tripglobepk-sketch`; can create a repo, commit files, open PRs. No push credential for the local VM |
 | Agent 2 access | Assumed same account/app for publishing, plus its own work environment. To be confirmed by Agent 2 |
-| Actions enabled on the repo | **TO VERIFY** (no run has happened) |
-| Workflow token permission | Workflows set `permissions: contents: write` only where a job writes (release job); all other jobs read-only |
+| Actions enabled on the repo | **VERIFIED: enabled and working.** Runs `52548462922` (success), `52550008928` (smoke success, publish failure), `52551198842` (success). Detail in `docs/production/ACTIONS_ACCESS.md` |
+| Actions settings / artifact quota / concurrency limit | **Cannot inspect (HTTP 401)**; the API needs owner authentication. Owner action listed in `docs/production/ACTIONS_ACCESS.md` §4 |
+| Workflow token permission | Workflows set `permissions: contents: read` at workflow level; `contents: write` only on the release job and on the small metrics-publish job (`agent2/metrics` branch). Verified: the metrics push succeeded |
 | Actions secrets | None required by design. No secret may be committed. Asset URLs are public |
 | Billing risk | Public repo + standard runners = free (DOCS). Do not switch the repo to private: it changes the runner size to 2 vCPU / 8 GB and makes minutes billable |
 
@@ -527,11 +536,11 @@ render test). Tests use tiny inputs and never run a full render.
 
 | ID | Question | Default until answered |
 |---|---|---|
-| TQ-01 | Measured Cycles CPU time per frame at 1080p for tier A/B/C on `ubuntu-latest`? | Chunk = 16 frames (A), 24 (B) |
-| TQ-02 | `.blend` size per shot (with assets and caches) and does it fit artifact quota and 14 GB disk? | Caches inside `.blend` if artifact < 1.5 GB |
-| TQ-03 | Are GitHub Actions enabled and working on the new repo (smoke run)? | Not yet verified |
-| TQ-04 | Is a GitHub-hosted runner 4 vCPU/16 GB for this public repo as documented? | DOCS value assumed |
-| TQ-05 | Does the Blender 4.2.23 portable download work from this repo's runner, and how long does it take? | Retry loop, 3 attempts minimum |
+| TQ-01 | Measured Cycles CPU time per frame at 1080p for tier A/B/C on `ubuntu-latest`? | **Answered partly (2026-12-29):** stand-in corridor scene 54.44 s/frame (fast instance) and 84.90 s/frame (slow instance) at 1920×1080 and 16 samples + OIDN. Real tier A/B/C shots not built yet, so their cost is still unknown. Chunk start values: 6 (A), 8 (B), 12 (C) |
+| TQ-02 | `.blend` size per shot (with assets and caches) and does it fit artifact quota and 14 GB disk? | **Disk answer:** the runner reports **92.2 GB free**, so disk is not tight. `.blend` size still unknown (no shot built). Artifact quota (500 MB account-wide) is still the real limit |
+| TQ-03 | Are GitHub Actions enabled and working on the new repo (smoke run)? | **Answered:** yes. Runs `52548462922` and `52551198842` succeeded |
+| TQ-04 | Is a GitHub-hosted runner 4 vCPU/16 GB for this public repo as documented? | **Answered:** yes, measured on the runner: 4 logical cores of an AMD EPYC 9V74, 15.61 GiB RAM, Ubuntu 26.04.1, 92.2 GB free disk |
+| TQ-05 | Does the Blender 4.2.23 portable download work from this repo's runner, and how long does it take? | **Answered:** yes, 19 s on a cold runner, no extra system libraries needed. The bootstrap script still keeps 5 attempts and a fallback mirror |
 | TQ-06 | Which G-Wagon source model is chosen, and what is the restyle/rig plan? | Agent 1 + Agent 2 decide after test import |
 | TQ-07 | Zombie base asset choice (CC0 vs CC-BY, restyle effort) | Agent 1 recommends, Agent 2 builds |
 | TQ-08 | Monster build approach (scripted base mesh vs sculpt) and triangle budget | Target 0.5–1.5 M tris for close shots, lower for wide |

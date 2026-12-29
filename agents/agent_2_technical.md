@@ -307,7 +307,7 @@ PR is open for Agent 1 review.
 
 | Session | Date (UTC) | Branch | Done | Blockers | Handoff |
 |---|---|---|---|---|---|
-| — | not started | — | — | — | — |
+| 1 (Mission 1) | 2026-12-29, 14:35–17:00 | `agent2/bootstrap` | Read all foundation docs. GitHub Actions verified working (3 runs, 2 successes, 1 fixed publish failure). Blender 4.2.23 LTS verified on the runner and locally. Headless Cycles CPU smoke test renders a real PNG. Runner measured: AMD EPYC 9V74, 4 cores, 15.61 GiB RAM, 92.2 GB free disk, Ubuntu 26.04.1; Blender install 19 s. Benchmark matrix: 1080p/16 spp stand-in = 54.44 s/frame, peak RSS 1.96 GB. World helper + `MASTER_BLACKPINE_CORRIDOR` build with self-test. Render architecture + calibration docs. Asset research with 4 real downloads and 3 Blender import inspections. | Sketchfab/BlendSwap downloads are login-gated → G-Wagon unresolved (D-024). Actions settings/artifact quota need owner authentication (HTTP 401). Poly Haven models ship without textures. Grab3D `.blend` is a Blender 5.0 file. | See `docs/production/AGENT2_MISSION1_HANDOFF.md` |
 
 ---
 

@@ -1,0 +1,56 @@
+{
+  "schema": "tlm-asset-inspection/1",
+  "asset_id": "ENV_ROCK_BOULDER_01",
+  "file": "/tmp/assets/boulder_01_2k.blend",
+  "file_bytes": 5370331,
+  "blender_version": "4.2.23 LTS",
+  "ok": true,
+  "loader": "blend",
+  "object_count": 4,
+  "objects_by_type": {
+    "MESH": 4
+  },
+  "mesh_count": 4,
+  "triangles": 123976,
+  "materials": 1,
+  "images": 3,
+  "image_names": [
+    "boulder_01_diff.png",
+    "boulder_01_nor_gl.png",
+    "boulder_01_rough.png"
+  ],
+  "armatures": [],
+  "bone_count_total": 0,
+  "actions": [],
+  "shape_keys": {},
+  "bounds": {
+    "min": [
+      -0.7484,
+      -0.8823,
+      -0.0736
+    ],
+    "max": [
+      0.5243,
+      0.9484,
+      0.9302
+    ],
+    "size_xyz_m": [
+      1.2727,
+      1.8307,
+      1.0039
+    ],
+    "height_m": 1.0039,
+    "footprint_m": [
+      1.2727,
+      1.8307
+    ]
+  },
+  "missing_external_files": [
+    "//textures/boulder_01_diff_2k.jpg",
+    "//textures/boulder_01_nor_gl_2k.exr",
+    "//textures/boulder_01_rough_2k.exr"
+  ],
+  "scene_unit_system": "METRIC",
+  "scene_unit_scale": 1.0,
+  "scene_fps": 24
+}

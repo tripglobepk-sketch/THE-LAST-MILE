@@ -1,0 +1,68 @@
+{
+  "schema": "tlm-asset-inspection/1",
+  "asset_id": "ENV_TREE_FIR_SAPLING_01",
+  "file": "/tmp/assets/fir_sapling_2k.blend",
+  "file_bytes": 12383763,
+  "blender_version": "4.2.23 LTS",
+  "ok": true,
+  "loader": "blend",
+  "object_count": 3,
+  "objects_by_type": {
+    "MESH": 3
+  },
+  "mesh_count": 3,
+  "triangles": 433021,
+  "materials": 2,
+  "images": 9,
+  "image_names": [
+    "fir_sapling_branches_diff.png",
+    "fir_sapling_branches_disp.png",
+    "fir_sapling_branches_nor_gl.png",
+    "fir_sapling_branches_rough.png",
+    "fir_sapling_twigs_alpha.png",
+    "fir_sapling_twigs_diff.png",
+    "fir_sapling_twigs_mask.png",
+    "fir_sapling_twigs_nor_gl.png",
+    "fir_sapling_twigs_rough.png"
+  ],
+  "armatures": [],
+  "bone_count_total": 0,
+  "actions": [],
+  "shape_keys": {},
+  "bounds": {
+    "min": [
+      -0.437,
+      -0.396,
+      -0.0079
+    ],
+    "max": [
+      2.3058,
+      0.4304,
+      1.2928
+    ],
+    "size_xyz_m": [
+      2.7427,
+      0.8264,
+      1.3007
+    ],
+    "height_m": 1.3007,
+    "footprint_m": [
+      2.7427,
+      0.8264
+    ]
+  },
+  "missing_external_files": [
+    "//textures/fir_sapling_branches_diff_2k.png",
+    "//textures/fir_sapling_branches_disp_2k.png",
+    "//textures/fir_sapling_branches_nor_gl_2k.png",
+    "//textures/fir_sapling_branches_rough_2k.png",
+    "//textures/fir_sapling_twigs_alpha_2k.png",
+    "//textures/fir_sapling_twigs_diff_2k.png",
+    "//textures/fir_sapling_twigs_mask_2k.png",
+    "//textures/fir_sapling_twigs_nor_gl_2k.png",
+    "//textures/fir_sapling_twigs_rough_2k.png"
+  ],
+  "scene_unit_system": "METRIC",
+  "scene_unit_scale": 1.0,
+  "scene_fps": 24
+}

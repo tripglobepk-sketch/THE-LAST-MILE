@@ -203,4 +203,70 @@ contributors (per-file license).
 
 ---
 
+---
+
+## 10. Agent 2 technical addendum (Mission 1, 2026-12-29)
+
+Agent 1's rows above are unchanged. This section records what Agent 2 actually
+fetched, imported and measured. Full detail: `docs/asset_research/AGENT2_ASSET_CANDIDATES.md`,
+reports in `docs/asset_research/inspect_*.json`. License and source columns remain
+Agent 1's responsibility; the license values below repeat what the source page says.
+
+### 10.1 Status changes to existing rows
+
+| Asset ID | Old status | New status | Evidence |
+|---|---|---|---|
+| `CHAR_WANDERER_01` (Grab3D "Stylized Zombie", candidate B) | CANDIDATE | **DOWNLOADED + IMPORTED** | GLB 14,155,080 B, SHA-256 `882dec71…a8357`; Blender 4.2.23 import: 267,187 tris, 24 bones, `walk_Armature` 0–24, `run_Armature` 0–15, 3 packed images, no shape keys, bbox 1.90 × 2.00 × 2.72 m |
+| `CHAR_WANDERER_01` (Vinish.Dev walker, candidate C) | CANDIDATE | **CANDIDATE — direct URL confirmed** | `https://vinish-models.pages.dev/zombies/zombie-walker.glb` answers HTTP 200 without login (not downloaded) |
+| `CHAR_WANDERER_01` (Polyy.AI pack, candidate D) | CANDIDATE | **BLOCKED** | itchio page serves login prompts for the free download |
+| `VEH_GWAGON_01` (Sketchfab candidates A/B/C) | RESEARCH | **BLOCKED** | Sketchfab downloads need a logged-in browser session; no anonymous download path exists |
+| `VEH_GWAGON_01` (BlendSwap "G WAGEN") | RESEARCH | **BLOCKED** | `GET https://blendswap.com/blend/21811/download` returns HTTP 403 to an anonymous request |
+| `ENV_FOREST_01` | RESEARCH | **CANDIDATE — IDs confirmed** | Poly Haven `fir_tree_01` (219 MB 2K .blend), `fir_sapling` (12.4 MB), `fir_sapling_medium`, `fern_02` (0.3 MB), `moss_01` (0.2 MB), `grass_medium_01` (1.8 MB), `dead_tree_trunk` (4.8 MB), `bark_debris_01` (12.5 MB), `dry_branches_medium_01` (0.8 MB) — all exist in the API, all CC0 |
+| `ENV_ROCKS_01` | RESEARCH | **DOWNLOADED + IMPORTED** (one source piece) | `boulder_01` 2K `.blend` 5,370,331 B, SHA-256 `13d651c2…8a04`; 123,976 tris, 1.27 × 1.83 × 1.00 m; 3 external textures missing (download separately) |
+| `HDRI_NIGHT_FOREST_01` | RESEARCH | **DOWNLOADED** | Poly Haven `kloppenheim_07` 2K HDR, 6,651,450 B, SHA-256 `04eae86b…ddb`; categories: outdoor/nature/night/overcast |
+| `TEX_ASPHALT_02` … `TEX_CORRUGATED_IRON_02` | RESEARCH | **CANDIDATE — IDs confirmed** | All four exist on Poly Haven with the expected maps; `asphalt_02` 2K set is about 24 MB for 8 maps |
+| `AUD_TIRES_RAIN_01`, `AUD_FOREST_01` | RESEARCH | **PARTLY DOWNLOADED** | OpenGameArt CC0 `amb_rain_loop_1.ogg`, 1,593,741 B, 88.6 s, SHA-256 `ae578791…80b0`. No login needed |
+
+### 10.2 New rows added by Agent 2 (technical, all CC0 unless noted)
+
+| Asset ID | Name | Source URL | License | Download status | Format | Textures | Rig | Animation | Blender compatibility | Quality assessment |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ENV_TREE_FIR_SAPLING_01` | Poly Haven Fir Sapling | https://polyhaven.com/a/fir_sapling | CC0 1.0 | **DOWNLOADED + IMPORTED** | .blend (2K) | 9 external maps, **missing until fetched separately** | none | none | **4.2.23 OK** | 433k tris, only 1.3 m tall; good undergrowth, not a canopy tree |
+| `ENV_TREE_FIR_01` | Poly Haven Fir Tree 01 | https://polyhaven.com/a/fir_tree_01 | CC0 1.0 | CANDIDATE | .blend (2K) | external maps, separate | none | none | expected OK | 219 MB download; confirm mature height and trunk detail |
+| `ENV_TREE_FIR_SAPLING_MED_01` | Poly Haven Fir Sapling Medium | https://polyhaven.com/a/fir_sapling_medium | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | none | expected OK | mid-size tree |
+| `ENV_FERN_02` | Poly Haven Fern 02 | https://polyhaven.com/a/fern_02 | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | wind via shader | expected OK | 0.3 MB, cheap forest floor |
+| `ENV_MOSS_01` | Poly Haven Moss 01 | https://polyhaven.com/a/moss_01 | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | none | expected OK | 0.2 MB ground cover |
+| `ENV_GRASS_MEDIUM_01` | Poly Haven Grass Medium 01 | https://polyhaven.com/a/grass_medium_01 | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | none | expected OK | verge grass |
+| `ENV_DEAD_TREE_TRUNK_01` | Poly Haven Dead Tree Trunk | https://polyhaven.com/a/dead_tree_trunk | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | none | expected OK | fallen logs for S04 |
+| `ENV_BARK_DEBRIS_01` | Poly Haven Bark Debris 01 | https://polyhaven.com/a/bark_debris_01 | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | none | expected OK | S04 splinter source |
+| `ENV_DRY_BRANCHES_01` | Poly Haven Dry Branches Medium 01 | https://polyhaven.com/a/dry_branches_medium_01 | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | none | expected OK | S04/S05 debris |
+| `ENV_ROCK_BOULDER_01` | Poly Haven Boulder 01 | https://polyhaven.com/a/boulder_01 | CC0 1.0 | **DOWNLOADED + IMPORTED** | .blend (2K) | 3 external maps, missing until fetched | none | rigid body prep | **4.2.23 OK** | 124k tris, photogrammetry grade |
+| `ENV_POLE_POLYHAVEN_01` | Poly Haven Modular Electricity Poles | https://polyhaven.com/a/modular_electricity_poles | CC0 1.0 | CANDIDATE | .blend (2K) | separate | none | breakable prep | expected OK | base for S06 `ENV_POLE_01/02` |
+| `HDRI_NIGHT_OVERCAST_02` | Poly Haven Satara Night (no lamps) | https://polyhaven.com/a/satara_night_no_lamps | CC0 1.0 | CANDIDATE | .hdr / .exr 2K | n/a | n/a | n/a | n/a | clean dark sky variant |
+| `HDRI_NIGHT_MOONLIT_01` | Poly Haven Narrow Moonlit Road | https://polyhaven.com/a/narrow_moonlit_road | CC0 1.0 | CANDIDATE | .hdr / .exr 2K | n/a | n/a | n/a | n/a | moonlit road reference and reflections |
+| `HDRI_DAWN_02` | Poly Haven Aarfontein Dawn | https://polyhaven.com/a/aarfontein_dawn | CC0 1.0 | CANDIDATE | .hdr / .exr 2K | n/a | n/a | n/a | n/a | S11/S12 pre-dawn candidate; check the horizon glow against the colour script |
+| `TEX_PINE_BARK_01` | Poly Haven Pine Bark | https://polyhaven.com/a/pine_bark | CC0 1.0 | CANDIDATE | JPG/PNG maps 2K | full set | n/a | n/a | n/a | matches the pine forest set |
+| `TEX_FOREST_FLOOR_02` | Poly Haven Forest Ground 04 | https://polyhaven.com/a/forest_ground_04 | CC0 1.0 | CANDIDATE | JPG maps 2K | full set | n/a | n/a | n/a | needles and moss |
+| `TEX_GRAVEL_02` | Poly Haven Gravel Floor | https://polyhaven.com/a/gravel_floor | CC0 1.0 | CANDIDATE | JPG maps 2K | full set | n/a | n/a | n/a | verge and rubble |
+| `TEX_ROCK_MOSSY_01` | Poly Haven Mossy Rock | https://polyhaven.com/a/mossy_rock | CC0 1.0 | CANDIDATE | JPG maps 2K | full set | n/a | n/a | n/a | S10/S11 rock face |
+| `TEX_ASPHALT_AMBIENTCG_01` | ambientCG Asphalt 033 (backup) | https://ambientcg.com/view?id=Asphalt033 | CC0 1.0 | CANDIDATE | ZIP of maps, 2K–4K | full set | n/a | n/a | n/a | backup if Poly Haven asphalt fails the wet test |
+| `AUD_RAIN_AMBIENCE_01` | OpenGameArt amb_rain_loop_1 | https://opengameart.org/content/amb-rain-loop-1 | CC0 1.0 | **DOWNLOADED** | OGG 88.6 s | n/a | n/a | loop | n/a | clean rain bed for S01–S10 |
+| `AUD_RAIN_ROOF_01` | OpenGameArt moderate rain on tin roof loop | https://opengameart.org/content/moderate-rain-tin-roof-loop | CC0 1.0 | CANDIDATE | OGG/WAV | n/a | n/a | loop | n/a | S02 rain on the car roof |
+| `AUD_SPLASH_SFX_01` | OpenGameArt 40 CC0 water splash / slime SFX | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | CANDIDATE | OGG/WAV | n/a | n/a | one-shots | n/a | tyre spray and wet impacts |
+
+### 10.3 Technical notes for everyone
+
+1. **Poly Haven `.blend` models do not contain their textures.** Fetch the maps
+   from the Poly Haven files API into `textures/` beside the `.blend`, or the
+   materials render magenta. Verified on `fir_sapling` and `boulder_01`.
+2. **The Grab3D `.blend` is a Blender 5.0 file** (decompressed header
+   `BLENDER17-01v050`) and cannot be opened in 4.2.23. Use the **GLB**.
+3. **The tested zombie is not at production scale** (2.72 m bounding box with a
+   helper object). Cleanup is required before any shot use.
+4. **Sizes that matter for disk and artifacts:** `fir_tree_01` 219 MB, a 2K
+   texture set about 24 MB, the zombie GLB 14 MB. Nothing from `assets/` goes
+   into git.
+
+---
+
 *End of Asset Manifest v1.0. Update statuses as assets are fetched and validated.*
