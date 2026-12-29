@@ -1,0 +1,124 @@
+# ============================================================
+# THE LAST MILE — .gitignore
+# Rule: commit sources, scripts, docs, manifests, small license/checksum text.
+# Never commit credentials, caches, build outputs, renders or large binaries.
+# ============================================================
+
+# --- Local credentials and environment -----------------------
+.env
+.env.*
+*.env
+secrets/
+*.pem
+*.key
+*.pub
+*.p12
+*.pfx
+.credentials
+.netrc
+.git-credentials
+*.token
+auth.json
+config.local.*
+*.local
+settings.local.json
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# --- Downloaded assets (re-fetched by scripts; register in ASSET_MANIFEST.md) ---
+assets/_downloads/
+assets/**/*.blend
+assets/**/*.blend1
+assets/**/*.fbx
+assets/**/*.obj
+assets/**/*.glb
+assets/**/*.gltf
+assets/**/*.usd
+assets/**/*.usdc
+assets/**/*.abc
+assets/**/*.hdr
+assets/**/*.exr
+assets/**/*.tif
+assets/**/*.tiff
+assets/**/*.wav
+assets/**/*.mp3
+assets/**/*.ogg
+assets/**/*.flac
+assets/**/*.mp4
+assets/**/*.zip
+assets/**/*.rar
+assets/**/*.7z
+assets/**/*.tar*
+!assets/**/.gitkeep
+!assets/**/README.md
+!assets/**/LICENSE.txt
+!assets/**/SOURCE.txt
+!assets/**/SHA256SUMS
+
+# --- Blender working / temporary files ------------------------
+*.blend1
+*.blend2
+*.blend@
+*.blend#
+*.autosave
+*.crash.txt
+blendcache_*/
+blender/**/*.blend
+blender/**/*.blend1
+!blender/**/.gitkeep
+!blender/**/README.md
+
+# --- Build outputs and caches ---------------------------------
+build/
+dist/
+cache/
+*.bphys
+*.bphys_autosave
+*.vdb
+*.bcache
+ptcache/
+bloscache/
+simulation_cache/
+*.tmp
+*.temp
+*.log
+*.bak
+*.orig
+.DS_Store
+Thumbs.db
+
+# --- Renders (never committed) --------------------------------
+renders/frames/
+renders/previews/*
+renders/final/*
+renders/**/*.png
+renders/**/*.jpg
+renders/**/*.jpeg
+renders/**/*.exr
+renders/**/*.mp4
+renders/**/*.mov
+renders/**/*.webm
+renders/**/*.gif
+renders/**/*.zip
+!renders/**/.gitkeep
+!renders/README.md
+
+# --- Local render plans / manifests / scratch -----------------
+frames/
+/previews/
+qa_frames/
+_scratch/
+/tmp/
+*.part
+render_plan.local.json
+render_stats.local.json
+*.ffprobe.local.txt
+
+# --- Toolchains / local software ------------------------------
+tools/
+/tmp/
+lm_tools/
+blender-*/
