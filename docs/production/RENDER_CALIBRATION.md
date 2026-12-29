@@ -131,7 +131,21 @@ and no job may set `timeout-minutes` above 330. When a real shot is measured,
   not a decision): 64 samples on tier B shots, 960×540 cheap passes for
   animation checks, Eevee for the animatic, tighter volumetrics.
 
-## 6. Open measurements still needed
+## 6. Shot-level measurements so far (2026-12-29)
+
+These are **agent-VM numbers**, not runner numbers: the agent VM has 2 vCPU and
+4 GiB RAM. They prove the loop and give a lower bound only.
+
+| Shot | Scene | Resolution | Samples | Seconds/frame | Notes |
+|---|---|---|---|---|---|
+| S12_TITLE_CARD | blockout (road, portal, 28 rubble boxes, fog, 3 lights) | 320×180 | 8 + OIDN | **3.10–3.14** | 12 frames in two chunks; 18.9 s and 18.6 s wall |
+
+Do **not** scale this to 1080p/96 spp and call it a plan. The scene is a blockout
+with no textures, no rain, no hero asset, and the host has half the cores of a
+runner. T-016 stays open until S12 and one heavy shot are measured at final
+settings on a runner.
+
+## 7. Open measurements still needed
 
 | Item | Why it matters | How to get it |
 |---|---|---|

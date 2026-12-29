@@ -5,8 +5,8 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-12-29 (session 3, Agent 1, creative production: real G-Wagon, COLOSSUS blockout, corridor look-dev kit, S02 look-dev) |
-| Current phase | **P1/P2 — PR #1 merged (`380a6e0`). Agent 1 creative production done: real G-Wagon model imported and rendered, COLOSSUS design + blockout, S02 look-dev frame. Next: Agent 2 asset fetch, S12 build loop, animatic** |
+| Last updated | 2026-12-29 (session 4, Agent 2, pipeline loop; rebased on Agent 1 session 2) |
+| Current phase | **P1/P2 — PR #1 merged (`380a6e0`). S12_TITLE_CARD builds, validates and renders headless; the build → validate → render → check loop is proven. PR #2 rebased and open for review** |
 | Next phase | M2 asset acquisition finish → M3 animatic |
 | Repository | https://github.com/tripglobepk-sketch/THE-LAST-MILE (public, canonical) |
 | Branch of record | `main` |
@@ -63,10 +63,10 @@
 | T-002 | Write environment bootstrap script (Blender 4.2.23 portable, FFmpeg check) and time it | A2 | P1 | **Done** | — | `scripts/utilities/setup_env.sh`: idempotent, 5 attempts, archive check, optional SHA-256, missing-library install, version verify. 19 s on a cold runner, passes on the agent VM too | 2026-12-29 |
 | T-003 | Confirm Actions runner specs and CPU render speed (TQ-01, TQ-04) | A2 | P1 | **Done (partly)** | T-001, T-002 | Runner measured: AMD EPYC 9V74, 4 cores, 15.61 GiB, 92.2 GB free, Ubuntu 26.04.1. Stand-in 1080p/16 spp = **54.44 s on one instance, 84.90 s on another** (1.55× run variance). Real shots not built, so real tier A/B/C cost is still open. `docs/production/RENDER_CALIBRATION.md` | 2026-12-29 |
 | T-004 | Build the shared world helper (road spline station → world transform) and `MASTER_BLACKPINE_CORRIDOR` layout | A2 | P1 | **Done** | — | `world_helper.py` passes its self-test and the SHOT_LIST.md station check; `build_master_corridor.py` builds the layout scene headless and writes `world_layout.json` | 2026-12-29 |
-| T-012 | Build `render_frames.py` (resume, per-frame stats) and `check_frames.py` (frame validation); run a 2-chunk test on one shot | A2 | P2 | Backlog | T-013, one built shot | Validated frames from two chunks of the same shot; a failed frame fails the job | 2026-12-29 |
+| T-012 | Build `render_frames.py` (resume, per-frame stats) and `check_frames.py` (frame validation); run a 2-chunk test on one shot | A2 | P2 | **Done (local), CI dispatch pending** | T-015 | Two chunks of `S12_TITLE_CARD` (1897–1902, 1903–1908) at 320×180/8 spp: 12/12 frames pass `check_frames.py`; a deleted frame makes the check fail with exit 1 and names the frame; a re-run keeps 6 frames and renders 0 | 2026-12-29 |
 | T-013 | Write `validate-assets.yml` and `fetch_free_assets.sh` from the verified download plan | A2 | P2 | Backlog | T-011 | Script fetches only verified login-free URLs, checks size and SHA-256, inspects each asset | 2026-12-29 |
 | T-014 | Resolve the G-Wagon source (owner download vs in-house build, D-024) and start the blockout | A1 + owner + A2 | P1 | **Done** | owner decision | Resolved without the owner: real CC-BY model via archive.org (D-028 supersedes D-024). Blockout built as fallback/proxy (PASS, 22,424 tris). Real model PASS at 4.87 × 1.97 / 2.29 × 2.01 m | 2026-12-29 |
-| T-015 | Build one trivial shot scene (`SHOT_S12_TITLE_CARD` blockout) and `build-shots.yml` to prove the build → artifact → validate loop | A2 | P2 | Backlog | T-004 | A shot `.blend` builds headless in CI and passes `validate_blend.py` | 2026-12-29 |
+| T-015 | Build one trivial shot scene (`SHOT_S12_TITLE_CARD` blockout) and `build-shots.yml` to prove the build → artifact → validate loop | A2 | P2 | **Done** | T-004 | `blender/shots/S12_TITLE_CARD/build.py` builds an 805,612-byte `.blend` (41 objects) headless; `validate_blend.py` passes 24 checks; `build-shots.yml` run 52567680111 passed build + validate on the runner (32 s job) and uploaded `blend-S12_TITLE_CARD` | 2026-12-29 |
 | T-016 | Re-measure real per-shot render cost and set final chunk sizes | A2 | P2 | Backlog | T-015, hero assets | Numbers in `RENDER_CALIBRATION.md` §5 replaced by real shot measurements | 2026-12-29 |
 | T-005 | Import and evaluate G-Wagon candidates; recommend one for restyle/rig | A1 + A2 | P1 | **Done** | license rows filled | **Real model chosen (D-028)** — Gelandewagen G-Class v57 (CC-BY via archive.org), imported in Blender 4.2.23, scale PASS at 4.87 × 1.97 / 2.29 × 2.01 m, restyled, previews rendered. Report: `docs/asset_research/GWAGON_REAL_MODEL.md`. A2 to review the import | 2026-12-29 |
 | T-006 | Import and evaluate zombie candidates; recommend one | A1 + A2 | P1 | **In progress** — base chosen (D-030) | — | Grab3D GLB is the base. **A2:** S08 deformation test (C-01..C-04) on the 24-bone rig; if it fails, test the Vinish.Dev backup | 2026-12-29 |
@@ -74,7 +74,7 @@
 | T-008 | Resolve open decisions D-016..D-018 (see `DECISIONS.md`) | A1 + A2 | P2 | **Done** | — | D-016 Accepted; D-017 superseded by D-028; D-018 superseded by D-030. D-024 superseded by D-028; D-025, D-026 accepted | 2026-12-29 |
 | T-009 | Write workflows: `validate-assets.yml`, `build-shots.yml`, `render-film.yml`, `qa-frames.yml` | A2 | P2 | Backlog | T-001..T-003 | Workflows follow `TECHNICAL_SPECIFICATION.md` §7.3 and §10; fail on quality gate failure | 2026-12-29 |
 
-Agent 1 session 2 closed T-005, T-008, T-014 and moved T-007/T-006 forward. Agent 2's next tasks: T-013 (fetch script), T-015 (S12 build loop), T-012 (render_frames), T-016 (re-measure), plus the T-007 sculpt/rig after QG-A.
+Agent 1 session 2 closed T-005, T-008, T-014 and moved T-007/T-006 forward. Agent 2 session 4 closed T-012 and T-015 and started T-013. Open: T-013 (fetch script), T-016 (re-measure at 1080p on a runner), the T-006 deformation test and the T-007 sculpt/rig after QG-A.
 
 ---
 
@@ -209,14 +209,12 @@ No binaries, renders or secrets committed. `build/`, `assets/` and downloaded so
 ### For Agent 2 (next session, in order)
 
 1. Read the PR #2 review notes and `docs/cinematography/LOOKDEV_S02.md` §6 (real car API, lamp anchors, wheel objects).
-2. Write `scripts/asset_validation/fetch_free_assets.sh` + `validate_assets.yml` from the
-   verified URL list, then fetch the remaining Poly Haven sets **with their texture maps**
-   (T-013).
-3. Build `blender/shots/S12_TITLE_CARD/build.py` and `build-shots.yml`, and prove the
-   build → artifact → validate loop (T-015).
-4. Write `render_frames.py` and `check_frames.py`, then run a 2-chunk test on S12 (T-012).
-5. Re-measure a real shot and update the chunk sizes (T-016). Do not start the film
-   render before that.
+2. Dispatch `build-shots.yml` with `render_test` on (needs an authenticated GitHub session) and
+   record the run URL in §11.
+3. Re-measure S12 at 1920×1080 on the runner (`render_frames.py` probe) and update the chunk
+   sizes with `chunk_math.py` (T-016). Do not start the film render before that.
+4. Run `validate-assets.yml` once and inspect the fetched Poly Haven models with their texture
+   maps (T-013); then the T-006 S08 deformation test on the Grab3D rig.
 
 ### For Agent 1 (next session)
 
@@ -280,6 +278,8 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 | smoke | [52556979359](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52556979359) | 2026-12-29 | none | — | **Success** | ~2 min | Push run after the documentation commits |
 | smoke | [52557293262](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52557293262) | 2026-12-29 | none | — | **Success** | ~2 min | **Pull-request run** for PR #1: PR workflows are permitted and need no approval click |
 | lookdev | local Agent 1 VM (not Actions) | 2026-12-29 | S02 look-dev still (real G-Wagon, corridor kit) | 24 / 32 | **Look-dev PNGs rendered** (640×360 60.9 s; 1920×1080 32 spp 741 s) | 12 min 21 s (HD) | Not a film frame; outputs local only (`build/shots/previews/`) |
+| test | [52567680111](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52567680111) (Build Shots) | 2026-12-29 | S12_TITLE_CARD build + validate on the runner | — | **Success** | 32 s job | Blender install, build (805,612 bytes, 41 objects) and 24-check validation passed; artifact `blend-S12_TITLE_CARD` uploaded. The render-test job was skipped (dispatch only) |
+| test | local Agent 2 VM, 2026-12-29 | 2026-12-29 | S12_TITLE_CARD blockout, frames 1897–1908 (12 of 120) | 8 | **Pass** | 38 s for 12 frames | 320×180, two chunks via `render_frames.py`; 3.10–3.14 s/frame on a 2-vCPU agent VM; `check_frames.py` 12/12 ok; H.264 clip 320×180 24 fps 12 frames. Blockout only, agent-VM numbers, not runner numbers |
 | — | — | — | — | — | No film frame has been rendered | — | No film shot `.blend` exists yet |
 
 ---
@@ -306,6 +306,7 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 | 1 | A1 | 2026-12-29, ~11:09–13:00 UTC | Environment inspection; public GitHub repo created; all foundation docs (bible, storyboard, shot list, tech spec, protocol, quality standards, asset manifest, decisions, README, charters); directory structure + `.gitkeep` + `.gitignore`; asset research; 15-commit chain on `main`; remote verified against local (42 files identical) | Blender not installed on the Agent 1 VM (documented, not needed for M0); Sketchfab downloads need login (documented, T-011); GitHub Actions not yet run (T-001) | **Agent 2: start Mission 1 (T-001..T-004)** using the launch text in section 9 |
 | 2 | A2 | 2026-12-29, ~14:35–17:00 UTC | Branch `agent2/bootstrap` from `main`; repo and docs read; Blender 4.2.23 verified (also installed locally on the agent VM by extracting the Ubuntu libraries without root); Technical Smoke workflow built and run **3 times** (2 successes, 1 publish failure that was fixed); headless Cycles CPU smoke test with a real PNG; benchmark matrix at 7 size/sample settings; runner facts measured (AMD EPYC 9V74, 4 cores, 15.61 GiB, 92.2 GB disk, Ubuntu 26.04.1); world helper + `MASTER_BLACKPINE_CORRIDOR` build with self-test and SHOT_LIST check; render architecture and calibration docs; asset research with 4 real downloads, 3 Blender import inspections and checksums | Sketchfab/BlendSwap/Polyy.AI downloads need a login (G-Wagon still unresolved); Poly Haven `.blend` models ship without textures; the Grab3D `.blend` is a Blender 5.0 file; repository Actions settings, artifact quota and concurrency limit cannot be read (HTTP 401) | PR #1 opened (https://github.com/tripglobepk-sketch/THE-LAST-MILE/pull/1) and its `pull_request` check passed. **Agent 1: review PR #1, decide D-024/D-025/D-026; Agent 2 next: fetch script, S12 blockout build, render_frames.py** |
 | 3 | A1 | 2026-12-29, ~17:00–18:45 UTC | Reviewed PR #1 (APPROVED WITH NOTES) and merged it (`380a6e0`); accepted D-016/D-025/D-026; found and imported the real CC-BY G-Class model (Gelandewagen v57, archive.org), aligned, scaled (PASS), restyled, wheel split, emissive lamps, studio previews viewed; built the corridor look-dev kit and the S02 look-dev scene with the real car; rendered and viewed 640×360 stills (r5 rejected for bloom blob, r6 accepted) and a 1920×1080/32 spp still; built COLOSSUS design sheet v1.0 + blockout (PASS) and viewed studio previews; wrote decisions D-027..D-031, `GWAGON_REAL_MODEL.md`, `COLOSSUS_DESIGN_SHEET.md`, `LOOKDEV_S02.md`, `CREDITS.md` draft; corrected vehicle dimensions in bible + quality standards; opened PR #2 | `/tmp` Blender on the Agent 1 VM was lost once on a runner restart mid-render (re-run); first HD render attempt cut at sample 17/32 by the restart; no GitHub credentials in the VM, so all publication went through the GitHub app | **Agent 2:** read PR #2 notes; T-013, T-015, T-012, T-016; review `gwagon_real.py`; T-007 sculpt/rig after QG-A. **Agent 1:** animatic timing sheet; S08 look-dev. **Owner:** confirm G-Wagon licence (D-029) |
+| 4 | A2 | 2026-12-29, ~16:30–21:00 UTC | Rebased `agent2/bootstrap` on `main` after PR #3 and renumbered the three new decisions to D-032..D-034 (Agent 1 asked in the PR #2 note). S12_TITLE_CARD blockout builds headless (805,612 bytes, 41 objects) with `world_helper`; `validate_blend.py` (24 checks) and `shot.json` added; `render_frames.py` (resume, per-frame stats) and `check_frames.py` (PNG header, luminance, allowed-black ranges) added; 12/12 frames in two chunks at 320×180/8 spp, 3.10–3.14 s/frame, H.264 clip verified; `build-shots.yml` builds and validates on every push; `fetch_free_assets.sh` + `validate-assets.yml` fetch the Poly Haven models **with their texture maps** | The `render-test` job still needs an authenticated `workflow_dispatch`, which the agent does not have; the S12 render numbers are agent-VM numbers; the blockout is flat and hazy, not look-dev | **Agent 1:** review PR #2 (rebased). **Agent 2 next:** dispatch the test render, measure S12 at 1080p on a runner for T-016, T-006 deformation test, T-007 sculpt/rig after QG-A |
 
 ---
 
