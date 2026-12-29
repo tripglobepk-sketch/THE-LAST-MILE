@@ -48,6 +48,8 @@
 
 | D-035 | 2026-12-29 | A2 | Asset downloads go through `scripts/asset_validation/fetch_free_assets.sh`. A Poly Haven model is resolved through the public files API (`api.polyhaven.com/files/<slug>`) so the `.blend` and all of its texture includes land in one folder. The script checks the reported size, rejects an HTML page, writes `SHA256SUMS`, and exits 1 on any missing file. `validate-assets.yml` then opens each file in Blender 4.2 and fails if `missing_external_files` is not empty. | A Poly Haven `.blend` does not contain its textures (measured in Mission 1), so a plain download gives magenta materials. The API lists the exact texture files, so the fetch is complete and repeatable without a hard-coded file list. A size and hash check turns a broken download into a failed job, not a silent bad asset. | Accepted (A2, technical) |
 
+| D-036 | 2026-12-29 | A2 | S12 look-dev is a separate script, `blender/shots/S12_TITLE_CARD/lookdev.py`. `build.py` + `shot.json` stay the blockout build and the CI contract. Look-dev uses Agent 1's corridor kit read-only and Poly Haven CC0 maps (`asphalt_02`, `concrete_wall_004`, `rock_face_03`, `boulder_01`), which `fetch_free_assets.sh` now also fetches (`ph-tex` entries and the boulder model). The title and the fade stay out until Agent 1 accepts the look. | A look test must not put the gated blockout at risk: one script, one still, clear numbers. Reusing the kit keeps one material and light language across S02 and S12 without copying Agent 1's code. The title waits because Agent 1's PR #2 note says so. | Accepted (A2, technical) |
+
 ---
 
 ## How to add an entry

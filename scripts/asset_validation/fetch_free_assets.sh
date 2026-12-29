@@ -34,9 +34,14 @@ usage() {
 
 # id | kind | source | bytes | sha256
 # kind: ph-model  -> source is the Poly Haven asset slug (.blend 2K + texture maps)
+#       ph-tex    -> Poly Haven texture set at 2K JPG (diff, nor_gl, rough);
+#                    use --dest assets/textures so the kit finds them
 #       url       -> source is a direct file URL; bytes and sha256 are optional ("-" = not fixed)
 MANIFEST=$(cat <<'EOF'
 ENV_TREE_FIR_SAPLING_01|ph-model|fir_sapling|-|-
+TEX_ASPHALT_02|ph-tex|asphalt_02|-|-
+TEX_CONCRETE_WALL_04|ph-tex|concrete_wall_004|-|-
+TEX_ROCK_FACE_03|ph-tex|rock_face_03|-|-
 ENV_ROCK_BOULDER_01|ph-model|boulder_01|-|-
 HDRI_NIGHT_FOREST_01|url|https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_07_2k.hdr|6651450|04eae86b996143caafef09e9fa07bd1463d35b8a93289a101ed7714ad7035ddb
 AUD_RAIN_AMBIENCE_01|url|https://opengameart.org/sites/default/files/amb_rain_loop_1.ogg|1593741|ae578791d46218d180a0e3aebefb5d621dbdd3f1627899c25210379f57d480b0
@@ -164,6 +169,40 @@ fetch_ph_model() {
     [ -f "$dir/${slug}_2k.blend" ] || fail "$id has no .blend"
 }
 
+# Resolve a Poly Haven texture set (2K JPG: diff, nor_gl, rough) and its file list.
+ph_tex_urls() {
+    local slug="$1" api_json="$TMP/$slug.api.json"
+    curl -fsSL --retry 3 --connect-timeout 20 --max-time 120 \
+        -o "$api_json" "$API/files/$slug" || fail "Poly Haven API error for $slug"
+    python3 - "$api_json" "$slug" <<'PY'
+import json, sys
+
+api = json.load(open(sys.argv[1], encoding="utf-8"))
+slug = sys.argv[2]
+for key, name in (("Diffuse", "diff"), ("nor_gl", "nor_gl"), ("Rough", "rough")):
+    try:
+        res = api[key]["2k"]["jpg"]
+    except KeyError:
+        sys.exit("missing %s 2K jpg for %s" % (key, slug))
+    print("%s_%s_2k.jpg\t%s\t%s" % (slug, name, res["url"], res["size"]))
+PY
+}
+
+fetch_ph_tex() {
+    local id="$1" slug="$2" dir="$DEST/$1" fname url size out
+    ph_tex_urls "$slug" > "$TMP/$slug.texurls"
+    [ -s "$TMP/$slug.texurls" ] || fail "no texture maps listed for $slug"
+    while IFS=$'\t' read -r fname url size; do
+        [ -n "$fname" ] || continue
+        out="$dir/$fname"
+        if [ "$VERIFY_ONLY" -eq 1 ]; then
+            verify_file "$out" "$size" "-" "$id/$fname"
+        else
+            download "$url" "$out" "$size" "$id/$fname"
+        fi
+    done < "$TMP/$slug.texurls"
+}
+
 count=0
 printf '%s\n' "$MANIFEST" | while IFS='|' read -r id kind source bytes sha; do
     [ -n "$id" ] || continue
@@ -171,6 +210,7 @@ printf '%s\n' "$MANIFEST" | while IFS='|' read -r id kind source bytes sha; do
     count=$((count + 1))
     case "$kind" in
         ph-model) fetch_ph_model "$id" "$source" ;;
+        ph-tex) fetch_ph_tex "$id" "$source" ;;
         url)
             name=$(basename "${source%%\?*}")
             if [ "$VERIFY_ONLY" -eq 1 ]; then
