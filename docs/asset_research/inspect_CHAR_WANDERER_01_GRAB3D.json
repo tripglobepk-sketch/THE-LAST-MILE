@@ -1,0 +1,75 @@
+{
+  "schema": "tlm-asset-inspection/1",
+  "asset_id": "CHAR_WANDERER_01_GRAB3D",
+  "file": "/tmp/assets/zombie_grab3d.glb",
+  "file_bytes": 14155080,
+  "blender_version": "4.2.23 LTS",
+  "ok": true,
+  "loader": "gltf",
+  "object_count": 3,
+  "objects_by_type": {
+    "ARMATURE": 1,
+    "MESH": 2
+  },
+  "mesh_count": 2,
+  "triangles": 267187,
+  "materials": 1,
+  "images": 3,
+  "image_names": [
+    "rig_basecolor",
+    "rig_metallic-rig_roughness",
+    "rig_normal"
+  ],
+  "armatures": [
+    {
+      "name": "Armature",
+      "bones": 24
+    }
+  ],
+  "bone_count_total": 24,
+  "actions": [
+    {
+      "name": "run_Armature",
+      "frames": [
+        0.0,
+        15.0
+      ],
+      "fcurves": 240
+    },
+    {
+      "name": "walk_Armature",
+      "frames": [
+        0.0,
+        24.0
+      ],
+      "fcurves": 240
+    }
+  ],
+  "shape_keys": {},
+  "bounds": {
+    "min": [
+      -0.9511,
+      -1.0,
+      -1.0
+    ],
+    "max": [
+      0.9511,
+      1.0,
+      1.7177
+    ],
+    "size_xyz_m": [
+      1.9021,
+      2.0,
+      2.7177
+    ],
+    "height_m": 2.7177,
+    "footprint_m": [
+      1.9021,
+      2.0
+    ]
+  },
+  "missing_external_files": [],
+  "scene_unit_system": "METRIC",
+  "scene_unit_scale": 1.0,
+  "scene_fps": 24
+}
