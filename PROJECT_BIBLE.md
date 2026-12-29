@@ -132,8 +132,10 @@ Six rules make this achievable for free:
 
 - **Story fact:** a black Mercedes-Benz G-Wagon (W463-style, "G63"-like stance), model year
   not stated.
-- **Dimensions (reference):** length 4.87 m, width 1.98 m (with mirrors), height 1.97 m,
-  wheelbase 2.89 m, track 1.64 m, mass about 2.5 t, tire diameter about 0.80 m.
+- **Dimensions (measured on the imported real model, D-028):** length 4.87 m, body width
+  1.97 m, 2.29 m over the mirrors, height 2.01 m (roof rails), wheelbase 2.91 m, mass
+  about 2.5 t, tire diameter about 0.80 m. (The Mission 0 estimate "1.98 m with mirrors,
+  1.97 m high" did not match the real vehicle; corrected here.)
 - **Visual requirements:** glossy black metallic paint with clear coat, rain beading,
   visible panel gaps, real glass with interior darkness behind it, working LED headlights
   (cool white, about 5500 K), amber indicators, red tail lights, chrome/black trim, roof
