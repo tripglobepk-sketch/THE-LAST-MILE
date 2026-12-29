@@ -1,0 +1,61 @@
+{
+  "schema": "tlm-shot-manifest/1",
+  "shot_id": "S12_TITLE_CARD",
+  "scene": "SHOT_S12_TITLE_CARD",
+  "title": "Sealed portal, dawn, title card",
+  "frames": {
+    "start": 1897,
+    "end": 2016,
+    "count": 120,
+    "fps": 24,
+    "duration_seconds": 5.0
+  },
+  "camera": {
+    "name": "CAM_S12_A",
+    "lens_mm": 50.0,
+    "fstop": 4.0,
+    "station_m": 1165.0,
+    "lateral_m": 4.0,
+    "height_m": 1.6,
+    "aim_station_m": 1200.0,
+    "aim_height_m": 3.0,
+    "move": "slow push-in 0.3 m over the shot, no shake"
+  },
+  "render": {
+    "tier": "C",
+    "resolution": [1920, 1080],
+    "samples": 96,
+    "engine": "CYCLES",
+    "device": "CPU",
+    "denoise": true
+  },
+  "markers": {
+    "CAM_START": 1897,
+    "CAM_MID": 1956,
+    "CAM_END": 2016,
+    "PORTAL_SEALED": 1897,
+    "TAIL_LIGHT_FADE": 1933,
+    "TITLE_IN": 1940,
+    "EYE_GLINT": 1972,
+    "EYE_BLINK": 1983,
+    "TITLE_OUT": 1998,
+    "FADE_OUT": 2003
+  },
+  "events": [
+    {"name": "STONE_SETTLE_1", "frame": 1911},
+    {"name": "STONE_SETTLE_2", "frame": 1931},
+    {"name": "EYE_BLINK", "frame": 1983}
+  ],
+  "audio_cues": [
+    {"name": "low_wind", "start_frame": 1897},
+    {"name": "dust_trickle", "start_frame": 1897},
+    {"name": "title_pulse_45hz", "start_frame": 1940},
+    {"name": "roar_tail", "start_frame": 1969},
+    {"name": "silence", "start_frame": 2016}
+  ],
+  "build": {
+    "script": "blender/shots/S12_TITLE_CARD/build.py",
+    "status": "blockout",
+    "notes": "Blockout only: road, portal frame, rubble pile, fog, dawn light, camera. No hero assets, no creature, no title text."
+  }
+}
