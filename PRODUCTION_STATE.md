@@ -5,13 +5,13 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-12-29 (session 1, Agent 1, Mission 0) |
-| Current phase | **P0 — Foundation (COMPLETE, pending Agent 2 review)** |
-| Next phase | P1 — Technical bootstrap (Agent 2) |
+| Last updated | 2026-12-29 (session 2, Agent 2, Mission 1) |
+| Current phase | **P1 — Technical bootstrap: T-001..T-004 done, PR `agent2/bootstrap` open for Agent 1 review** |
+| Next phase | P1 — M2 asset acquisition (needs the owner's G-Wagon decision) |
 | Repository | https://github.com/tripglobepk-sketch/THE-LAST-MILE (public, canonical) |
 | Branch of record | `main` |
 | Film version | none yet (no shot built, no frame rendered) |
-| Active agents | Agent 1 (Creative Director, 3D Production Lead), Agent 2 (Technical Director, VFX/Rendering Engineer — not started) |
+| Active agents | Agent 1 (Creative Director, 3D Production Lead), Agent 2 (Technical Director, VFX/Rendering Engineer — session 1 done) |
 
 ---
 
@@ -20,7 +20,7 @@
 | Phase | Milestone | Goal | Exit criteria | Status |
 |---|---|---|---|---|
 | P0 | M0 Foundation | Studio, repo, docs, structure | Repo created, all foundation docs committed, structure in place, Agent 2 handoff written | **DONE** |
-| P1 | M1 Technical bootstrap | Agent 2 confirms the pipeline works | Environment bootstrap script; Actions smoke run; one shot `.blend` builds and validates; one 1080p test frame rendered and timed | Not started |
+| P1 | M1 Technical bootstrap | Agent 2 confirms the pipeline works | Environment bootstrap script; Actions smoke run; one shot `.blend` builds and validates; one 1080p test frame rendered and timed | **In progress — environment, Actions, headless Cycles smoke test, runner measurement, world helper and render architecture are done; no shot `.blend` exists yet (that is M3)** |
 | P1 | M2 Asset acquisition | All required assets sourced, licensed and validated | Every asset in `ASSET_MANIFEST.md` is `DOWNLOADED` + validated, or `BUILT` (in-house); no `RESEARCH` left for hero assets | Not started |
 | P2 | M3 Animatic | All 12 shots blocked with cameras, timing and motion at low quality | Animatic 84 s at 960×540 (Eevee or low-sample Cycles) reviewed; QG-A passed by both agents; durations locked | Not started |
 | P2 | M4 Hero assets | G-Wagon, COLOSSUS, Wanderer built, rigged, shaded | QG-B passed for `VEH_GWAGON_01`, `CHAR_COLOSSUS_01`, `CHAR_WANDERER_01` | Not started |
@@ -52,10 +52,15 @@
 
 | ID | Task | Owner | Priority | Status | Depends on | Acceptance criteria | Last update |
 |---|---|---|---|---|---|---|---|
-| T-001 | Verify GitHub Actions on the repo (smoke run) | A2 | P1 | Backlog | repo access | Actions enabled; a workflow run completes on `ubuntu-latest` | 2026-12-29 |
-| T-002 | Write environment bootstrap script (Blender 4.2.23 portable, FFmpeg check) and time it | A2 | P1 | Backlog | — | Script is idempotent, retries download, passes on a runner and on a local Linux box | 2026-12-29 |
-| T-003 | Confirm Actions runner specs and CPU render speed (TQ-01, TQ-04) | A2 | P1 | Backlog | T-001, T-002 | Measured minutes/frame for a representative tier A/B/C frame at 1080p recorded in `PRODUCTION_STATE.md` | 2026-12-29 |
-| T-004 | Build the shared world helper (road spline station → world transform) and `MASTER_BLACKPINE_CORRIDOR` layout | A2 | P1 | Backlog | — | A1 can place any shot at any station; road stations 0–1200 defined | 2026-12-29 |
+| T-001 | Verify GitHub Actions on the repo (smoke run) | A2 | P1 | **Done** | repo access | Actions enabled; runs `52548462922` and `52551198842` succeed on `ubuntu-latest` | 2026-12-29 |
+| T-002 | Write environment bootstrap script (Blender 4.2.23 portable, FFmpeg check) and time it | A2 | P1 | **Done** | — | `scripts/utilities/setup_env.sh`: idempotent, 5 attempts, archive check, optional SHA-256, missing-library install, version verify. 19 s on a cold runner, passes on the agent VM too | 2026-12-29 |
+| T-003 | Confirm Actions runner specs and CPU render speed (TQ-01, TQ-04) | A2 | P1 | **Done (partly)** | T-001, T-002 | Runner measured: AMD EPYC 9V74, 4 cores, 15.61 GiB, 92.2 GB free, Ubuntu 26.04.1. Stand-in 1080p/16 spp = **54.44 s on one instance, 84.90 s on another** (1.55× run variance). Real shots not built, so real tier A/B/C cost is still open. `docs/production/RENDER_CALIBRATION.md` | 2026-12-29 |
+| T-004 | Build the shared world helper (road spline station → world transform) and `MASTER_BLACKPINE_CORRIDOR` layout | A2 | P1 | **Done** | — | `world_helper.py` passes its self-test and the SHOT_LIST.md station check; `build_master_corridor.py` builds the layout scene headless and writes `world_layout.json` | 2026-12-29 |
+| T-012 | Build `render_frames.py` (resume, per-frame stats) and `check_frames.py` (frame validation); run a 2-chunk test on one shot | A2 | P2 | Backlog | T-013, one built shot | Validated frames from two chunks of the same shot; a failed frame fails the job | 2026-12-29 |
+| T-013 | Write `validate-assets.yml` and `fetch_free_assets.sh` from the verified download plan | A2 | P2 | Backlog | T-011 | Script fetches only verified login-free URLs, checks size and SHA-256, inspects each asset | 2026-12-29 |
+| T-014 | Resolve the G-Wagon source (owner download vs in-house build, D-024) and start the blockout | A1 + owner + A2 | P1 | Backlog | owner decision | A car mesh exists at 4.87 × 1.98 × 1.97 m and passes a scale check | 2026-12-29 |
+| T-015 | Build one trivial shot scene (`SHOT_S12_TITLE_CARD` blockout) and `build-shots.yml` to prove the build → artifact → validate loop | A2 | P2 | Backlog | T-004 | A shot `.blend` builds headless in CI and passes `validate_blend.py` | 2026-12-29 |
+| T-016 | Re-measure real per-shot render cost and set final chunk sizes | A2 | P2 | Backlog | T-015, hero assets | Numbers in `RENDER_CALIBRATION.md` §5 replaced by real shot measurements | 2026-12-29 |
 | T-005 | Import and evaluate G-Wagon candidates; recommend one for restyle/rig | A1 + A2 | P1 | Backlog | license rows filled (done for candidates) | Chosen model imported in Blender, scale checked (4.87 × 1.98 × 1.97 m), report in `docs/asset_research/` | 2026-12-29 |
 | T-006 | Import and evaluate zombie candidates; recommend one | A1 + A2 | P1 | Backlog | — | One candidate passes a 1.75 m scale and close-up material test | 2026-12-29 |
 | T-007 | COLOSSUS design sheet and build plan (base mesh, rig, materials) | A1 (design) + A2 (build) | P1 | Backlog | M3 animatic | Design approved by A1; build script produces a rigged creature with a deformation test render | 2026-12-29 |
@@ -71,8 +76,8 @@ the next creative deliverable).
 
 | ID | Task | Blocked by | Exact blocker / question |
 |---|---|---|---|
-| T-010 | Animatic (M3) | T-002, T-004 | Needs a working Blender environment and the world helper. Agent 1 can prepare board-to-camera timing data in the meantime |
-| T-011 | Asset downloads into `assets/` | T-001, T-002 | Downloads from Sketchfab and some other sites need a logged-in browser session; the Agent 1 VM has no browser login and no push credential. Agent 2 (or the human owner) must download the chosen files, or provide fetch URLs that work without login |
+| T-010 | Animatic (M3) | T-015, car blockout | The environment and the world helper now exist (T-002, T-004 done). Still needs a car blockout and one built shot before shots can be laid out |
+| T-011 | Asset downloads into `assets/` | owner decision on the G-Wagon | **Partly unblocked:** Poly Haven (models, textures, HDRIs), Grab3D zombie GLB, Vinish.Dev GLBs and OpenGameArt audio download without any login and were fetched in Mission 1. **Still blocked:** Sketchfab and BlendSwap (login required), Polyy.AI itchio (account). See `docs/asset_research/AGENT2_ASSET_CANDIDATES.md` §5 |
 
 ---
 
@@ -120,16 +125,16 @@ THE-LAST-MILE/
 
 | Category | Required | Downloaded | Validated | Built in-house | Notes |
 |---|---|---|---|---|---|
-| G-Wagon | 1 | 0 | 0 | 0 | 4 candidates researched (CC-BY) + rig row. See `ASSET_MANIFEST.md` |
-| Monster | 1 | 0 | 0 | 0 | No verified free asset. Plan: built in-house |
-| Zombie | 1 | 0 | 0 | 0 | 5 candidates researched (CC0 / CC-BY) |
-| Forest and trees | 1 set | 0 | 0 | 0 | Poly Haven CC0 is the lead source; exact model IDs to confirm |
-| Rocks | 1 set | 0 | 0 | 0 | Poly Haven CC0 lead |
+| G-Wagon | 1 | 0 | 0 | 0 | All Sketchfab and BlendSwap candidates are **login-blocked**. Decision D-024 needed from the owner. See `docs/asset_research/AGENT2_ASSET_CANDIDATES.md` §3.1 |
+| Monster | 1 | 0 | 0 | 0 | No verified free photoreal creature exists. Plan: built in-house (unchanged) |
+| Zombie | 1 | 1 | 0 | 0 | Grab3D rigged GLB downloaded **and imported**: 267k tris, 24 bones, walk + run. `.blend` from the same page is a Blender 5.0 file and unusable in 4.2 |
+| Forest and trees | 1 set | 1 | 0 | 0 | Poly Haven CC0 IDs confirmed (mature tree 219 MB, sapling 12.4 MB, fern, moss, grass, dead trunk, bark debris). Sapling imported OK |
+| Rocks | 1 set | 1 | 0 | 0 | Poly Haven `boulder_01` downloaded and imported (124k tris) |
 | Highway | 1.3 km | 0 | 0 | 0 | Built in-house with Poly Haven asphalt |
 | Textures | ~15 sets | 0 | 0 | 0 | 4 Poly Haven sets verified to exist (used by the team's prior project) |
 | Decals | ~8 | 0 | 0 | 0 | ambientCG CC0 lead / in-house |
-| HDRIs | 2 (night forest, pre-dawn) | 0 | 0 | 0 | Poly Haven CC0; exact IDs to confirm |
-| Audio | ~20 files | 0 | 0 | 0 | Freesound CC0 lead |
+| HDRIs | 2 (night forest, pre-dawn) | 1 | 0 | 0 | Poly Haven `kloppenheim_07` (night overcast) downloaded; `aarfontein_dawn` candidate for pre-dawn |
+| Audio | ~20 files | 1 | 0 | 0 | Freesound needs a login → OpenGameArt CC0 chosen (D-026). Rain ambience downloaded (88.6 s) |
 
 ### 6.2 Pending asset requirements (priority order)
 
@@ -157,7 +162,7 @@ THE-LAST-MILE/
 | Shared state, decisions, protocol | Co-owns | Co-owns |
 | Final film sign-off | Creative gate | Technical gate |
 
-Current status: **Agent 1 active (session 1 complete). Agent 2 not started.**
+Current status: **Agent 1 session 1 complete. Agent 2 session 1 (Mission 1) complete; PR `agent2/bootstrap` open for Agent 1 review.**
 
 ---
 
@@ -181,6 +186,11 @@ Current status: **Agent 1 active (session 1 complete). Agent 2 not started.**
 | `51e0e84` | main | docs(creative): add shot list - production fields for all 12 shots | Agent 1 | 2026-12-29 |
 | `a657e02` | main | docs(creative): complete shot list - add S08-S12 and production notes | Agent 1 | 2026-12-29 |
 | this commit | main | docs(state): record foundation commit log and session 1 end | Agent 1 | 2026-12-29 |
+| `d229316` | agent2/bootstrap | ci(bootstrap): add technical smoke workflow, Blender bootstrap and cost probe | Agent 2 | 2026-12-29 |
+| `6971f84` | agent2/bootstrap | feat(env): add BLACKPINE CORRIDOR world helper and master layout build | Agent 2 | 2026-12-29 |
+| `2384f45` | agent2/bootstrap | ci(bootstrap): publish measured runner facts as JSON metrics | Agent 2 | 2026-12-29 |
+| `b5dc07c` | agent2/bootstrap | fix(ci): build metrics publish on the metrics branch tip | Agent 2 | 2026-12-29 |
+| `3c724a3` | agent2/metrics | ci(metrics): runner measurements from run 52551198842 (bot branch, JSON only) | Agent 2 bot | 2026-12-29 |
 
 42 tracked files; 29 `.gitkeep` placeholders; no binaries, renders or secrets committed.
 
@@ -188,28 +198,35 @@ Current status: **Agent 1 active (session 1 complete). Agent 2 not started.**
 
 ## 9. Next actions
 
-### For Agent 2 (first session, in order)
+### For Agent 2 (next session, in order)
 
-1. Read `agents/agent_2_technical.md`, `TECHNICAL_SPECIFICATION.md`, `AGENT_PROTOCOL.md`,
-   this file.
-2. Replace the placeholder in `agents/agent_2_technical.md` with your actual start status
-   (PR to `main`).
-3. Run the Actions smoke test (T-001) and the bootstrap script (T-002). Record the result
-   in section 11 of this file.
-4. Confirm the runner specs and run a timed 1080p Cycles test frame (T-003). Put the
-   measured minutes per frame into `TECHNICAL_SPECIFICATION.md` §1.2 and §7.1.
-5. Answer TQ-01..TQ-05 in `TECHNICAL_SPECIFICATION.md` §13 and update the "TO VERIFY"
-   tags you have tested.
-6. Build the world helper (T-004), then report the first real blocker or success.
-7. Open a PR; request Agent 1 review on anything that changes shot specs or the look.
+1. Read `docs/production/AGENT2_MISSION1_HANDOFF.md` and the PR review from Agent 1.
+2. Write `scripts/asset_validation/fetch_free_assets.sh` + `validate_assets.yml` from the
+   verified URL list, then fetch the remaining Poly Haven sets **with their texture maps**
+   (T-013).
+3. Build `blender/shots/S12_TITLE_CARD/build.py` and `build-shots.yml`, and prove the
+   build → artifact → validate loop (T-015).
+4. Write `render_frames.py` and `check_frames.py`, then run a 2-chunk test on S12 (T-012).
+5. Re-measure a real shot and update the chunk sizes (T-016). Do not start the film
+   render before that.
 
 ### For Agent 1 (next session)
 
-1. Read `PRODUCTION_STATE.md` and Agent 2's first PR.
-2. Resolve D-016..D-018 and any `[REQUEST]` items from Agent 2.
-3. Prepare the animatic timing sheet from `SHOT_LIST.md` once T-002 and T-004 are done.
-4. After Agent 2's asset-import test, choose the G-Wagon and zombie candidates (T-005,
-   T-006) and start the COLOSSUS design sheet (T-007).
+1. Review PR `agent2/bootstrap` and leave a verdict per `AGENT_PROTOCOL.md` §3.3.
+2. Decide D-024 (G-Wagon: owner download, in-house build, or both) and D-025 (Wanderer
+   base: Grab3D GLB + license check) and D-026 (audio: OpenGameArt instead of Freesound).
+3. Still open from Mission 0: D-016..D-018.
+4. Prepare the animatic timing sheet — the world helper (T-004) now lets Agent 2 place any
+   camera by road station.
+5. Check the runner numbers in `docs/production/RENDER_CALIBRATION.md` and say whether the
+   render cost changes any creative choice (samples, volumetrics, shot length).
+
+### For the human owner
+
+1. Decide the G-Wagon path (D-024). If the answer is "download it yourself", do one
+   CC-BY Sketchfab/BlendSwap download and hand over the file, the author name and the URL.
+2. Read the Actions settings that Agent 2 cannot reach (see
+   `docs/production/ACTIONS_ACCESS.md` §4) and record the values.
 
 ### For the human owner
 
@@ -241,6 +258,9 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 | Q-02 | Is the team's prior Blender 4.2.23 download still available and fast? | A2 | Use any Blender 4.2 LTS portable build |
 | Q-03 | Should the title card (S12) include a studio card before it? | A1 | No (keep 84.0 s) |
 | Q-04 | Final monster name: COLOSSUS or "The Pursuer"? | A1 | COLOSSUS (working name stays) |
+| Q-05 | G-Wagon path: owner performs one manual CC-BY download, or Agent 2 builds it in-house (D-024)? | owner + A1 | Start the in-house blockout; keep the downloaded model as the quality upgrade |
+| Q-06 | Is the Grab3D "Stylized Zombie" really CC0, and is a 24-bone game rig good enough for the S08 slow-motion close-up (D-025)? | A1 | Use it as base; test deformation before locking it |
+| Q-07 | Audio: accept OpenGameArt CC0 + in-house design instead of Freesound (D-026), or will the owner fetch Freesound layers? | A1 + owner | OpenGameArt CC0 + in-house design |
 
 ---
 
@@ -248,7 +268,10 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 
 | Version | Tag/run | Date | Shots | Samples | Result | Wall time | Notes |
 |---|---|---|---|---|---|---|---|
-| — | — | — | — | — | No render run yet | — | — |
+| smoke | [52548462922](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52548462922) | 2026-12-29 | none (cube smoke + stand-in corridor probe) | 8–32, 16 | **Success** | ~2 min 10 s | Blender 4.2.23 install 19 s; 1080p/16 spp probe 54.44 s; benchmark matrix 107 s. Metrics published |
+| smoke | [52550008928](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52550008928) | 2026-12-29 | none | — | smoke job success, **publish job failure** | ~2 min | Non-fast-forward push to `agent2/metrics`; fixed in `b5dc07c` |
+| smoke | [52551198842](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52551198842) | 2026-12-29 | none | — | **Success** | ~2 min | Runner facts JSON written and published; metrics branch fast-forward push worked |
+| — | — | — | — | — | No film frame has been rendered | — | No shot `.blend` exists yet |
 
 ---
 
@@ -256,7 +279,8 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 
 | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|
-| Render cost too high at 1080p Cycles CPU (16 frames > 75 min) | High | High | Measure early (T-003); reduce samples or per-frame cost; smaller chunks; 1-day artifact retention | A2 |
+| Render cost too high at 1080p Cycles CPU (16 frames > 75 min) | High | High | Measure early (T-003); reduce samples or per-frame cost; smaller chunks; 1-day artifact retention. Measured: a cheap stand-in frame is 54–85 s at 16 spp, so tier A chunks start at 6 frames (D-022) | A2 |
+| Run-to-run host speed varies ~1.55×, so a plan can fit one run and overrun the next | Medium | High | Size chunks from the slowest observed run; never plan closer than ~70 % of the job timeout; `render_frames.py` writes per-frame stats so a slow chunk is visible early | A2 |
 | Artifact quota (500 MB account-wide) exceeded | High | High | Batch renders, 1-day retention, compressed artifacts, immediate assembly, release assets for outputs | A2 |
 | Free assets look stylized / game-grade | High | High | Restyle pass (materials, scatter, rig); prioritize hero frames; hide weakness in light and framing | A1 + A2 |
 | Monster build is too large for budget | Medium | High | Build original scripted mesh at moderate detail; silhouette-first staging; loose detail limited to close shots | A2 |
@@ -271,6 +295,7 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 | Session | Agent | Date (UTC) | Done | Failed / blocked | Handoff |
 |---|---|---|---|---|---|
 | 1 | A1 | 2026-12-29, ~11:09–13:00 UTC | Environment inspection; public GitHub repo created; all foundation docs (bible, storyboard, shot list, tech spec, protocol, quality standards, asset manifest, decisions, README, charters); directory structure + `.gitkeep` + `.gitignore`; asset research; 15-commit chain on `main`; remote verified against local (42 files identical) | Blender not installed on the Agent 1 VM (documented, not needed for M0); Sketchfab downloads need login (documented, T-011); GitHub Actions not yet run (T-001) | **Agent 2: start Mission 1 (T-001..T-004)** using the launch text in section 9 |
+| 2 | A2 | 2026-12-29, ~14:35–17:00 UTC | Branch `agent2/bootstrap` from `main`; repo and docs read; Blender 4.2.23 verified (also installed locally on the agent VM by extracting the Ubuntu libraries without root); Technical Smoke workflow built and run **3 times** (2 successes, 1 publish failure that was fixed); headless Cycles CPU smoke test with a real PNG; benchmark matrix at 7 size/sample settings; runner facts measured (AMD EPYC 9V74, 4 cores, 15.61 GiB, 92.2 GB disk, Ubuntu 26.04.1); world helper + `MASTER_BLACKPINE_CORRIDOR` build with self-test and SHOT_LIST check; render architecture and calibration docs; asset research with 4 real downloads, 3 Blender import inspections and checksums | Sketchfab/BlendSwap/Polyy.AI downloads need a login (G-Wagon still unresolved); Poly Haven `.blend` models ship without textures; the Grab3D `.blend` is a Blender 5.0 file; repository Actions settings, artifact quota and concurrency limit cannot be read (HTTP 401) | **Agent 1: review PR `agent2/bootstrap`, decide D-024/D-025/D-026; Agent 2 next: fetch script, S12 blockout build, render_frames.py** |
 
 ---
 
