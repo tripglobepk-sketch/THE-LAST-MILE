@@ -1,0 +1,259 @@
+# ============================================================
+# THE LAST MILE — Build Shots (Agent 2, Mission 2)
+#
+# Proves the loop: shot build -> .blend artifact -> validation ->
+# (manual only) two-chunk test render -> frame checks -> MP4 assembly.
+#
+#   build        one .blend per shot from blender/shots/<Shot ID>/build.py,
+#                validated by scripts/quality_control/validate_blend.py
+#   render-test  workflow_dispatch only: render two chunks at low settings,
+#                check the frames, assemble a short MP4 and check it with
+#                ffprobe. It is a pipeline test, NOT a film render.
+#
+# Least privilege: contents: read, nothing is pushed.
+# ============================================================
+name: Build Shots
+
+on:
+  push:
+    branches:
+      - "agent2/**"
+    paths:
+      - "blender/shots/**"
+      - "scripts/scene_generation/**"
+      - "scripts/quality_control/validate_blend.py"
+      - "scripts/rendering/render_frames.py"
+      - "scripts/utilities/setup_env.sh"
+      - ".github/workflows/build-shots.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "blender/shots/**"
+      - "scripts/scene_generation/**"
+      - "scripts/quality_control/validate_blend.py"
+      - "scripts/rendering/render_frames.py"
+      - ".github/workflows/build-shots.yml"
+  workflow_dispatch:
+    inputs:
+      render_test:
+        description: "Render a two-chunk test of S12_TITLE_CARD"
+        type: boolean
+        default: true
+      frames:
+        description: "Frames in the test render (split into two chunks)"
+        type: number
+        default: 12
+      width:
+        description: "Test render width"
+        type: number
+        default: 480
+      height:
+        description: "Test render height"
+        type: number
+        default: 270
+      samples:
+        description: "Test render samples (denoised)"
+        type: number
+        default: 8
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LM_BLENDER_VERSION: "4.2.23"
+  LM_TOOLS_DIR: ${{ github.workspace }}/lm_tools
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  build:
+    name: Build and validate ${{ matrix.shot }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add a shot ID here when its blender/shots/<Shot ID>/build.py exists.
+        shot: [S12_TITLE_CARD]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender 4.2 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          bash scripts/utilities/setup_env.sh
+          echo "setup seconds: $(( $(date +%s) - start ))"
+
+      - name: Build shot .blend
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BLENDER_BIN:?BLENDER_BIN not set by setup_env.sh}"
+          SHOT="${{ matrix.shot }}"
+          test -f "blender/shots/$SHOT/build.py" || { echo "no build script for $SHOT"; exit 1; }
+          mkdir -p build/shots
+          start=$(date +%s)
+          "$BLENDER_BIN" -b --factory-startup --python-exit-code 1 \
+            --python "blender/shots/$SHOT/build.py" -- \
+            --out "build/shots/$SHOT.blend" 2>&1 | tee "build/shots/$SHOT.build.log"
+          grep -q "SHOT_BUILD_OK" "build/shots/$SHOT.build.log" || { echo "build did not report OK"; exit 1; }
+          test -s "build/shots/$SHOT.blend" || { echo "no .blend produced"; exit 1; }
+          echo "BUILD_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+          echo "### Build $SHOT" >> "$GITHUB_STEP_SUMMARY"
+          echo "- build seconds: $(( $(date +%s) - start ))" >> "$GITHUB_STEP_SUMMARY"
+          echo "- .blend bytes: $(stat -c %s "build/shots/$SHOT.blend")" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate shot .blend
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BLENDER_BIN:?}"
+          SHOT="${{ matrix.shot }}"
+          "$BLENDER_BIN" -b "build/shots/$SHOT.blend" --factory-startup --python-exit-code 1 \
+            --python scripts/quality_control/validate_blend.py -- \
+            --shot-json "blender/shots/$SHOT/shot.json" \
+            --out "build/shots/$SHOT.validation.json" 2>&1 | tee "build/shots/$SHOT.validate.log"
+          grep -q "VALIDATE_BLEND_OK" "build/shots/$SHOT.validate.log" || { echo "validation failed"; exit 1; }
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHOT="${{ matrix.shot }}"
+          {
+            echo "### Validation $SHOT"
+            if [ -f "build/shots/$SHOT.validation.json" ]; then
+              python3 - "build/shots/$SHOT.validation.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          print("- result: %s" % ("PASS" if d.get("ok") else "FAIL"))
+          print("- objects: %s, blend bytes: %s" % (d.get("objects"), d.get("blend_bytes")))
+          bad = [c for c in d.get("checks", []) if not c.get("ok")]
+          for c in bad:
+              print("- FAILED: %s (%s)" % (c.get("check"), c.get("detail")))
+          PY
+            else
+              echo "- validation report missing"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload .blend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blend-${{ matrix.shot }}
+          path: |
+            build/shots/${{ matrix.shot }}.blend
+            build/shots/${{ matrix.shot }}_build.json
+            build/shots/${{ matrix.shot }}.validation.json
+          retention-days: 5
+          if-no-files-found: error
+
+  render-test:
+    name: Two-chunk test render and frame checks
+    needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.render_test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SHOT: S12_TITLE_CARD
+      FRAMES: ${{ inputs.frames }}
+      WIDTH: ${{ inputs.width }}
+      HEIGHT: ${{ inputs.height }}
+      SAMPLES: ${{ inputs.samples }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender 4.2 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/utilities/setup_env.sh
+
+      - name: Download shot .blend
+        uses: actions/download-artifact@v4
+        with:
+          name: blend-S12_TITLE_CARD
+          path: build/shots
+
+      - name: Render two chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BLENDER_BIN:?}"
+          START=1897
+          HALF=$(( FRAMES / 2 ))
+          FIRST_END=$(( START + HALF - 1 ))
+          SECOND_START=$(( FIRST_END + 1 ))
+          LAST=$(( START + FRAMES - 1 ))
+          for spec in "0 $START $FIRST_END" "1 $SECOND_START $LAST"; do
+            set -- $spec
+            echo "### chunk $1: frames $2-$3" >> "$GITHUB_STEP_SUMMARY"
+            "$BLENDER_BIN" -b "build/shots/$SHOT.blend" --factory-startup --python-exit-code 1 \
+              --python scripts/rendering/render_frames.py -- \
+              --shot "$SHOT" --start "$2" --end "$3" --out-dir renders/frames \
+              --width "$WIDTH" --height "$HEIGHT" --samples "$SAMPLES" --chunk "$1" \
+              2>&1 | tee "renders_frames_chunk_$1.log"
+            grep -q "RENDER_FRAMES_OK" "renders_frames_chunk_$1.log" || { echo "chunk $1 failed"; exit 1; }
+          done
+
+      - name: Check frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          LAST=$(( 1897 + FRAMES - 1 ))
+          python3 scripts/quality_control/check_frames.py \
+            --shot "$SHOT" --frames-dir renders/frames \
+            --start 1897 --end "$LAST" --width "$WIDTH" --height "$HEIGHT" \
+            --allow-black 2003:2016 \
+            --out "renders/frames/$SHOT/check.json" 2>&1 | tee check_frames.log
+          grep -q "CHECK_FRAMES_OK" check_frames.log || { echo "frame check failed"; exit 1; }
+
+      - name: Assemble test MP4 and verify it
+        shell: bash
+        run: |
+          set -euo pipefail
+          LAST=$(( 1897 + FRAMES - 1 ))
+          mkdir -p renders/preview
+          ffmpeg -v error -y -framerate 24 -start_number 1897 \
+            -i "renders/frames/$SHOT/${SHOT}_%04d.png" \
+            -frames:v "$FRAMES" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+            "renders/preview/${SHOT}_test.mp4"
+          python3 - "$SHOT" "$WIDTH" "$HEIGHT" <<'PY'
+          import json, subprocess, sys
+          shot, width, height = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+          path = "renders/preview/%s_test.mp4" % shot
+          out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                "-show_entries", "stream=width,height,r_frame_rate,codec_name",
+                                "-of", "json", path], check=True, capture_output=True, text=True)
+          stream = json.loads(out.stdout)["streams"][0]
+          print("ffprobe", json.dumps(stream))
+          assert stream["width"] == width and stream["height"] == height, "wrong size"
+          assert stream["r_frame_rate"] == "24/1", "wrong frame rate: %s" % stream["r_frame_rate"]
+          assert stream["codec_name"] == "h264", "wrong codec: %s" % stream["codec_name"]
+          print("FFPROBE_OK")
+          PY
+          echo "### Test assembly" >> "$GITHUB_STEP_SUMMARY"
+          echo "- frames $FRAMES at ${WIDTH}x${HEIGHT}, 24 fps, H.264" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test frames and preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-S12_TITLE_CARD-test-${{ github.run_id }}
+          path: |
+            renders/frames/S12_TITLE_CARD
+            renders/preview
+            renders_frames_chunk_0.log
+            renders_frames_chunk_1.log
+            check_frames.log
+          retention-days: 1
+          if-no-files-found: warn

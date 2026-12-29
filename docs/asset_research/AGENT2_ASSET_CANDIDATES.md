@@ -239,6 +239,13 @@ packs plus in-house synthesis. Audio is not needed before picture lock.
 Checksums are recorded on the **first** verified download; from then on the
 checksum in the manifest is the contract.
 
+**Status (T-013, 2026-12-29).** Done as `scripts/asset_validation/fetch_free_assets.sh`,
+with one change from the plan above: the manifest is a small table inside the script
+instead of a separate JSON file, and the Poly Haven texture maps (step 5) are resolved
+from the public files API `api.polyhaven.com/files/<slug>` so their URLs are never
+hard-coded. The script does steps 2, 3 and 5 and writes `SHA256SUMS`; step 6 runs in
+`.github/workflows/validate-assets.yml`. See §7.
+
 ## 5. Exact owner actions needed
 
 1. Download one CC-BY G-Wagon model that passes the license rule (Sketchfab or
@@ -271,11 +278,39 @@ checksum in the manifest is the contract.
 
 | Category | State |
 |---|---|
-| G-Wagon hero mesh | **BLOCKED** on a manual download, or in-house build |
+| G-Wagon hero mesh | **RESOLVED by D-028** — real CC-BY model via archive.org, imported by Agent 1 |
 | COLOSSUS | In-house build, not started |
 | Wanderer base | Downloaded and inspected; needs cleanup and a deformation test |
 | Forest set | 3 of 11 pieces downloaded and inspected; the mature tree is a 219 MB download |
 | Textures | 0 of ~15 sets downloaded (sizes known) |
 | HDRIs | 1 of 5 downloaded (night overcast), not yet in a scene |
 | Audio | 1 of ~20 files downloaded (rain bed) |
-| Everything about the car's real panel detail, guardrail, shelter, tunnel | In-house build, not started |
+| Guardrail, shelter, tunnel portal | In-house build; S12 portal blockout exists |
+
+## 7. Fetch script and workflow (T-013)
+
+`scripts/asset_validation/fetch_free_assets.sh` fetches the five assets in §1
+from the login-free URLs. For a Poly Haven model it reads
+`https://api.polyhaven.com/files/<slug>` and downloads the 2K `.blend` plus
+every texture include, so the files land in the paths the `.blend` expects.
+
+```
+bash scripts/asset_validation/fetch_free_assets.sh --list
+bash scripts/asset_validation/fetch_free_assets.sh --dest build/assets
+bash scripts/asset_validation/fetch_free_assets.sh --dest build/assets --only ENV_ROCK_BOULDER_01
+bash scripts/asset_validation/fetch_free_assets.sh --dest build/assets --verify-only
+```
+
+Measured on the agent VM (2026-12-29): `ENV_ROCK_BOULDER_01` and
+`AUD_RAIN_AMBIENCE_01` = 5 files, 21,856,157 bytes; a second run with
+`--verify-only` passed; a missing file exits 1 with
+`FETCH_FAILED ... is missing`. The re-fetched boulder was opened in Blender
+4.2.23 with `inspect_asset.py`: 4 mesh objects, 124,156 triangles, 1 material,
+3 images, **`missing_external_files: []`** — the texture include fix works.
+
+`.github/workflows/validate-assets.yml` runs the fetch, re-checks the files,
+opens every `.blend`/`.glb` in Blender 4.2 and fails when a report shows a
+missing external file.
+
+Still not proven: `validate-assets.yml` has not run on a GitHub runner yet, and
+the `fir_sapling` fetch has not been repeated with its texture includes.
