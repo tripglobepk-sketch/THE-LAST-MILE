@@ -74,7 +74,7 @@
 | T-008 | Resolve open decisions D-016..D-018 (see `DECISIONS.md`) | A1 + A2 | P2 | **Done** | — | D-016 Accepted; D-017 superseded by D-028; D-018 superseded by D-030. D-024 superseded by D-028; D-025, D-026 accepted | 2026-12-29 |
 | T-009 | Write workflows: `validate-assets.yml`, `build-shots.yml`, `render-film.yml`, `qa-frames.yml` | A2 | P2 | Backlog | T-001..T-003 | Workflows follow `TECHNICAL_SPECIFICATION.md` §7.3 and §10; fail on quality gate failure | 2026-12-29 |
 
-Agent 1 session 2 closed T-005, T-008, T-014 and moved T-007/T-006 forward. Agent 2 session 4 closed T-012 and T-015 and started T-013. Open: T-013 (fetch script), T-016 (re-measure at 1080p on a runner), the T-006 deformation test and the T-007 sculpt/rig after QG-A.
+Agent 1 session 2 closed T-005, T-008, T-014 and moved T-007/T-006 forward. Agent 2 session 4 closed T-012, T-013 and T-015 (T-013 local, its workflow run is pending). Open: T-016 (re-measure at 1080p on a runner), the T-006 deformation test and the T-007 sculpt/rig after QG-A.
 
 ---
 
