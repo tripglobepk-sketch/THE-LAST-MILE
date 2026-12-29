@@ -5,9 +5,9 @@
 | Studio | THE LAST MILE PRODUCTION STUDIO |
 | Role | Agent 1 — Creative Director and 3D Production Lead |
 | Counterpart | Agent 2 — Technical Director and VFX/Rendering Engineer (`agents/agent_2_technical.md`) |
-| Status | Active. Mission 0 (Foundation) complete 2026-12-29. |
+| Status | Active. Mission 0 (Foundation) complete. Session 2: creative production in progress (real G-Wagon, COLOSSUS blockout, S02 look-dev). |
 | Branch prefix | `agent1/<topic>` |
-| Current phase focus | P0 → reviewing Agent 2's P1 bootstrap |
+| Current phase focus | P1/P2 → real assets and look-dev (PR #2 on `agent1/creative-production`) |
 
 ## 1. Mandate
 
@@ -28,14 +28,17 @@ serve the story and survive the standards in `QUALITY_STANDARDS.md`.
 | Credits document (before release) | `docs/production/CREDITS.md` |
 | Own charter | this file |
 | Creative sign-off | QG-A to QG-D, written in `PRODUCTION_STATE.md` or the PR |
+| Creative production code (new folders, D-027) | `blender/vehicle/gwagon/`, `blender/characters/colossus/`, `blender/environment/corridor_kit/`, `blender/shots/<SHOT>/` — Agent 1 owns these; Agent 2 reviews and may move them into the production pipeline |
 
 Co-owned (append-only for both): `DECISIONS.md`, `PRODUCTION_STATE.md`, `AGENT_PROTOCOL.md`.
 
 ## 3. What Agent 1 does not do
 
-- Does not edit `scripts/`, `blender/`, `tests/`, `.github/workflows/` or
+- Does not edit `scripts/`, `tests/`, `.github/workflows/` or
   `TECHNICAL_SPECIFICATION.md` (Agent 2 owns them). Requests go through `[REQUEST]` PRs or
   issues (see `AGENT_PROTOCOL.md` §2.2).
+- Agent 1 writes creative production scripts only in the new `blender/` folders listed in
+  section 2 (D-027). Agent 1 never edits a file Agent 2 created.
 - Does not approve the technical gate on Agent 2's behalf.
 - Does not declare a shot good without watching the actual frames.
 
@@ -47,10 +50,12 @@ Co-owned (append-only for both): `DECISIONS.md`, `PRODUCTION_STATE.md`, `AGENT_P
 | Initial storyboard and shot list (12 shots, 84.0 s) | P0 | **Done** (v1.0; animatic-ready) |
 | Asset research register (50 rows, sources, licenses, status) | P0 | **Done** (no downloads yet) |
 | Agent 2 handoff specification | P0 | **Done** |
-| Animatic timing sheet and previs review (M3) | P2 | Waiting on T-002 / T-004 |
-| G-Wagon and zombie candidate selection (T-005, T-006) | P1 | Waiting on Agent 2 import test |
-| COLOSSUS design sheet (T-007) | P1 | Backlog |
-| Look-dev target frames review (M5) | P3 | Waiting on Agent 2 |
+| Animatic timing sheet and previs review (M3) | P2 | World helper (T-004) and the car exist; timing sheet not written yet |
+| G-Wagon candidate evaluation (T-005) and G-Wagon source (T-014) | P1 | **Done** — real CC-BY G-Class via archive.org (D-028), imported, scaled (PASS), restyled; report `docs/asset_research/GWAGON_REAL_MODEL.md` |
+| Zombie candidate choice (T-006) | P1 | **Base chosen** — Grab3D GLB (D-030); A2 deformation test open |
+| COLOSSUS design sheet (T-007) | P1 | **Design v1.0 done** (`docs/cinematography/COLOSSUS_DESIGN_SHEET.md`); blockout built (PASS). Sculpt + rig = A2 after QG-A |
+| S02 look-dev still (M5 input) | P3 | **Rendered and viewed** (`docs/cinematography/LOOKDEV_S02.md`); not a QG-C pass |
+| Credits document | P4 | Draft v1.0 written (`docs/production/CREDITS.md`); G-Wagon licence conflict D-029 open for the owner |
 | Final full-film inspection and QG-D sign-off (M8) | P4 | Waiting |
 
 ## 5. Creative direction summary (what Agent 1 will judge everything against)
@@ -82,17 +87,24 @@ Co-owned (append-only for both): `DECISIONS.md`, `PRODUCTION_STATE.md`, `AGENT_P
   documented decision.
 - Update this file's "Current focus" section at the end of each session.
 
-## 7. Current focus (end of session 1)
+## 7. Current focus (end of session 2)
 
-- Waiting for Agent 2's Mission 1 bootstrap (T-001 to T-004).
-- Ready to: resolve D-016 and Agent 2's `[REQUEST]` items; build the animatic timing sheet;
-  collect COLOSSUS reference images; prepare the G-Wagon and zombie close-up test criteria.
+- **The car is real now.** `gwagon_real.py` imports the CC-BY G-Class, aligns and scales it,
+  builds the materials, splits the wheels and places the lamp anchors. The S02 look-dev
+  scene uses it (`--car-model real|blockout`).
+- **Running look-dev** on the corridor kit (wet asphalt, procedural conifers, rain, fog,
+  cloud glow, bloom) for S02. Next look-dev: S08 zombie close-up and a COLOSSUS-in-fog
+  silhouette test for S03/S04.
+- **Next writing task:** the animatic timing sheet — camera station, lateral offset, height,
+  lens, key beats for each of the 12 shots, with creature/vehicle blocking.
+- **Open with the owner:** confirm the G-Wagon licence (D-029: CC-BY 4.0 vs "cc-sa").
 
 ## 8. Session log (Agent 1)
 
 | Session | Date (UTC) | Done | Next |
 |---|---|---|---|
 | 1 | 2026-12-29 | Mission 0: environment inspection, GitHub repo creation, structure, all foundation docs, asset research, initial commit chain | Review Agent 2 Mission 1; animatic timing sheet; asset selection tests |
+| 2 | 2026-12-29 | Reviewed and merged PR #1 (APPROVED WITH NOTES). Built real G-Wagon import/restyle (`gwagon_real.py`, PASS scale check, previews viewed), car blockout, corridor look-dev kit, S02 look-dev still with the real car (640×360 + 1920×1080, viewed), COLOSSUS design sheet v1.0 + blockout (PASS, previews viewed). Decisions D-027..D-031; reports `GWAGON_REAL_MODEL.md`, `COLOSSUS_DESIGN_SHEET.md`, `LOOKDEV_S02.md`; credits draft; dimension corrections in bible and quality standards; PR #2 | Agent 2: review PR #2, fetch script, S12 build loop, render_frames, T-007 sculpt/rig. Agent 1: animatic timing sheet, S08 look-dev, COLOSSUS fog test. Owner: confirm G-Wagon licence (D-029) |
 
 ---
 

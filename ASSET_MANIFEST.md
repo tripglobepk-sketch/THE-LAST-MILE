@@ -5,7 +5,7 @@
 | Version | 1.0 (Foundation, Mission 0) |
 | Owner | Agent 1 (register, licenses). Agent 2 may update technical columns only. |
 | Last updated | 2026-12-29 |
-| Status | Research register. **No asset has been downloaded yet.** |
+| Status | Research register, in build. Real sources downloaded: the G-Class model `VEH_GWAGON_01` (CC-BY, D-028) and `TEX_ASPHALT_02` (Poly Haven CC0). Agent 1 builds in `blender/` (D-027). Outputs (`build/`, `assets/`) are not committed. |
 
 ## Rules
 
@@ -46,16 +46,21 @@ availability at download time and record the result.
 
 | Asset ID | Category | Name | Source URL | License | Download status | File format | Texture status | Rig status | Animation status | Blender compatibility | Quality assessment | Local repository path |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| VEH_GWAGON_01 | vehicle | **CHOSEN — real model**: "Gelandewagen G-Class v57" (1:43 print model, detailed assembled exterior) by Anatoliy Larsen (Vorobej72) | https://www.thingiverse.com/thing:4807995 (login-free mirror: https://archive.org/download/thingiverse-4807995/_4807995.zip) | Archive.org record: CC-BY 4.0; author `LICENSE.txt`: "cc-sa" → **conflict, D-029**; credit the author | **DOWNLOADED** (zip 25.9 MB; STL sha256 `bcc4c346…6b9f0e`) | STL, single mesh, 417,932 tris, no UVs | None in the file — materials built in Blender (gloss black paint, dark glass, rubber, rim, headlight LED, tail light) | Wheels split off as 4 objects (spin about X); no armature | None | Blender 4.2.23: import + align + scale **PASS** (D-028) | Real G-Class exterior: spare wheel, 5-spoke rims, tire tread, roof rails, mirrors, grille, star, wipers. Limits: print facets, no interior, heuristic glass. See `docs/asset_research/GWAGON_REAL_MODEL.md` | `assets/vehicle/VEH_GWAGON_01/src_thingiverse_4807995/` + `blender/vehicle/gwagon/gwagon_real.py` |
 | VEH_GWAGON_01 | vehicle | Mercedes-Benz G-Class (G63 AMG)-style hero SUV — primary candidate "Mercedes Benz G-class AMG Brabus Model" | https://sketchfab.com/3d-models/mercedes-benz-g-class-amg-brabus-model-1480dab3f0c74dc0a262154ec508e7e0 | CC-BY 4.0 (credit author) | RESEARCH | Sketchfab download (glTF/FBX/blend) | Unknown — listing says detailed interior; check maps | Listing says "ready for animation"; no rig confirmed | None | Likely 4.x (glTF); TO VERIFY | Listing: about 517k tris, "ultra realistic"; must pass close-up review after rain/wet restyle | assets/vehicle/VEH_GWAGON_01/ |
 | VEH_GWAGON_01 | vehicle | "Mercedes G-Wagon" by shirurkiran | https://sketchfab.com/3d-models/mercedes-g-wagon-810d626be3ec4a5c84f6fadfcb2842ac | CC-BY 4.0 | RESEARCH | Sketchfab download | PBR (listed) | Listed as rigged | None | TO VERIFY | About 258k tris; listing flags "Generated with AI" → check mesh quality and topology carefully | assets/vehicle/VEH_GWAGON_01/ |
 | VEH_GWAGON_01 | vehicle | "Mercedes Benz G class W263" by Lexyc16 | https://sketchfab.com/3d-models/mercedes-benz-g-class-w263-1a2a52b16cad4e618af347461817895c | CC-BY 4.0 | RESEARCH | Blend (and Sketchfab formats) | Unknown | None | None | Made in Blender 2.82a → old version; re-open in 4.2 needed | Low detail (about 12.5k tris), 19k downloads; useful as scale/blockout fallback only | assets/vehicle/VEH_GWAGON_01/ |
 | VEH_GWAGON_01 | vehicle | "G WAGEN" by Tshwanelo (BlendSwap) | https://blendswap.com/blend/21811 | CC-BY 4.0 | RESEARCH | .blend (Blender 2.7x) | Materials + some node setups (listed) | None | None | Built for Blender 2.7x → needs material rebuild in 4.2 | Old, not rigged; fallback only | assets/vehicle/VEH_GWAGON_01/ |
 | VEH_GWAGON_RIG_01 | vehicle | Hero vehicle rig, damage states, lights and wipers (in-house) | — (original work in `blender/vehicle/`) | Project-owned | TO_BUILD | .blend built by script | Restyle to PBR wet look | Wheel/suspension/body rig to be built | Baked drive/impact/jump actions | Blender 4.2 LTS | Depends on chosen base model | assets/vehicle/VEH_GWAGON_RIG_01/ + `blender/vehicle/` |
+| VEH_GWAGON_BLOCKOUT_01 | vehicle | Scripted G-Class blockout (in-house) | — (original work: `blender/vehicle/gwagon/gwagon_blockout.py`) | Project-owned | **BUILT** (blockout) | .blend built by script, 22,424 tris | Procedural studio materials | None | None | Blender 4.2.23 | Fast proxy and fallback when the real STL is missing; built on the old estimate 1.98 × 4.866 × 1.97 m | `blender/vehicle/gwagon/gwagon_blockout.py` → `build/vehicle/previews/gwagon_studio_*.png` |
 
-**Notes:** Sketchfab downloads usually need a logged-in Sketchfab account in a browser
-(this is a possible **BLOCKED** point for the Agent 2 environment). If no candidate passes
-the close-up test, the fallback is a scripted in-house body (boxy G-Class shape) plus the
-best candidate's details.
+**Notes (2026-12-29):** the Sketchfab / BlendSwap / Polyy.AI candidates above stay
+**RESEARCH** (login or 403). **DONE:** the real G-Class from archive.org is the chosen
+model (D-028) and is imported, aligned, scaled and rendered by
+`blender/vehicle/gwagon/gwagon_real.py`. Model dimensions (4.87 × 1.97 body / 2.29 with
+mirrors × 2.01 m, wheelbase 2.91 m) replace the old estimate in `PROJECT_BIBLE.md` 6.1
+and `QUALITY_STANDARDS.md` S-02. Source → `assets/vehicle/VEH_GWAGON_01/src_thingiverse_4807995/`
+(git-ignored); fetch with `python3 blender/vehicle/gwagon/fetch_gwagon_real.py`.
 
 ---
 
@@ -65,7 +70,7 @@ best candidate's details.
 
 | Asset ID | Category | Name | Source URL | License | Download status | File format | Texture status | Rig status | Animation status | Blender compatibility | Quality assessment | Local repository path |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CHAR_COLOSSUS_01 | monster | THE COLOSSUS — original forest titan (half-ape, half-elk / bark-armoured silhouette, 16–18 m at shoulder) | — (original design; `blender/characters/COLOSSUS/`) | Project-owned | TO_BUILD | .blend built by script (base mesh + modifiers) | Procedural PBR hide/bark/moss/lichen shaders (in-house) | Full body rig (60+ bones) to be built | Knuckle-run, arm sweep, ground slam, lunge, roar | Blender 4.2 LTS | No free AAA photoreal monster found with clear license at research time; in-house build is the plan | assets/monster/CHAR_COLOSSUS_01/ + `blender/characters/` |
+| CHAR_COLOSSUS_01 | monster | THE COLOSSUS — original forest titan (knuckle-walking, bark-armoured, hump and spine sail, 16–18 m at shoulder). **Design sheet v1.0:** `docs/cinematography/COLOSSUS_DESIGN_SHEET.md` | — (original design; `blender/characters/colossus/`) | Project-owned | **BUILT (blockout)** — D-031 | `.blend` built by script (`colossus_blockout.py`), 7,424 tris, skin-modifier skeleton | Procedural hide/bark/moss/lichen + amber eyes in the blockout; final shaders with the sculpt | None yet (full body rig, 60+ bones) | Knuckle-run, arm sweep, ground slam, lunge, roar (posed in the animatic) | Blender 4.2.23: scale check **PASS** — shoulder 16.10 m, fore track 7.0 m, length 20.51 m | Blockout is enough for silhouette blocking (S03–S06, S09–S12). Known limits: skin creases at shoulders/hips, cone ridges, no fingers/lids. Sculpt + rig after QG-A | `blender/characters/colossus/colossus_blockout.py` → `build/characters/previews/colossus_studio_*.png` |
 | CHAR_COLOSSUS_REF_01 | monster | Creature design reference set (anatomy: gorilla knuckle-walk, elk/moose antlers, old-growth bark, mossy boulders) | Public reference only (e.g. Wikimedia Commons / museum anatomy photos) — no model data | Reference use only (not shipped) | RESEARCH | JPG/PNG in `assets/reference/` | — | — | — | — | Agent 1 collects 10–15 references for the design sheet | assets/reference/CHAR_COLOSSUS_REF_01/ |
 | CHAR_COLOSSUS_FX_01 | monster | Secondary motion: moss/branch fringe, saliva/breath vapour, shed bark | — (in-house) | Project-owned | TO_BUILD | Procedural + baked cards | — | — | — | Blender 4.2 LTS | Built with the rig | `blender/characters/COLOSSUS/` |
 
@@ -122,7 +127,7 @@ download.
 
 | Asset ID | Category | Name | Source URL | License | Download status | File format | Texture status | Rig status | Animation status | Blender compatibility | Quality assessment | Local repository path |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| TEX_ASPHALT_02 | textures | Asphalt 02 — PBR set (road surface) | https://polyhaven.com/a/asphalt_02 | CC0 1.0 | RESEARCH (known to exist; used in prior team project) | JPG/PNG maps (2K/4K) | albedo, normal, rough, AO (height/disp if offered) | n/a | n/a | 4.2 (image textures) | Proven in prior project; add wet shader layer and puddle mask | assets/textures/TEX_ASPHALT_02/ |
+| TEX_ASPHALT_02 | textures | Asphalt 02 — PBR set (road surface) | https://polyhaven.com/a/asphalt_02 | CC0 1.0 | **DOWNLOADED** (2K JPG: diff, nor_gl, rough, ao, disp — CC0) | JPG/PNG maps (2K/4K) | albedo, normal, rough, AO (height/disp if offered) | n/a | n/a | 4.2 (image textures) | 2K JPG set, 5 maps; loaded into the wet-asphalt look-dev shader in `blender/environment/corridor_kit/corridor_kit.py` | assets/textures/TEX_ASPHALT_02/ |
 | TEX_CONCRETE_DAMAGED_01 | textures | Concrete Floor Damaged 01 — tunnel/portal concrete, shelter base | https://polyhaven.com/a/concrete_floor_damaged_01 | CC0 1.0 | RESEARCH (known to exist) | JPG/PNG maps | albedo, normal, rough, AO, displacement | n/a | n/a | 4.2 | Proven in prior project | assets/textures/TEX_CONCRETE_DAMAGED_01/ |
 | TEX_METAL_PLATE | textures | Metal Plate — guardrail, shelter, pole hardware | https://polyhaven.com/a/metal_plate | CC0 1.0 | RESEARCH (known to exist) | JPG/PNG maps | albedo, normal, rough, metallic, AO | n/a | n/a | 4.2 | Proven in prior project; add galvanized/wet variants | assets/textures/TEX_METAL_PLATE/ |
 | TEX_CORRUGATED_IRON_02 | textures | Corrugated Iron 02 — shelter roof, tunnel service door | https://polyhaven.com/a/corrugated_iron_02 | CC0 1.0 | RESEARCH (known to exist) | JPG/PNG maps | albedo, normal, rough, AO | n/a | n/a | 4.2 | Proven in prior project | assets/textures/TEX_CORRUGATED_IRON_02/ |

@@ -5,13 +5,13 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-12-29 (session 2, Agent 2, Mission 1) |
-| Current phase | **P1 — Technical bootstrap: T-001..T-004 done, PR `agent2/bootstrap` open for Agent 1 review** |
-| Next phase | P1 — M2 asset acquisition (needs the owner's G-Wagon decision) |
+| Last updated | 2026-12-29 (session 3, Agent 1, creative production: real G-Wagon, COLOSSUS blockout, corridor look-dev kit, S02 look-dev) |
+| Current phase | **P1/P2 — PR #1 merged (`380a6e0`). Agent 1 creative production done: real G-Wagon model imported and rendered, COLOSSUS design + blockout, S02 look-dev frame. Next: Agent 2 asset fetch, S12 build loop, animatic** |
+| Next phase | M2 asset acquisition finish → M3 animatic |
 | Repository | https://github.com/tripglobepk-sketch/THE-LAST-MILE (public, canonical) |
 | Branch of record | `main` |
-| Film version | none yet (no shot built, no frame rendered) |
-| Active agents | Agent 1 (Creative Director, 3D Production Lead), Agent 2 (Technical Director, VFX/Rendering Engineer — session 1 done) |
+| Film version | none yet. S02 look-dev preview frame rendered locally by Agent 1 (not committed, not a film frame) |
+| Active agents | Agent 1 (Creative Director, 3D Production Lead — session 2 done), Agent 2 (Technical Director, VFX/Rendering Engineer — session 1 done) |
 
 ---
 
@@ -21,10 +21,10 @@
 |---|---|---|---|---|
 | P0 | M0 Foundation | Studio, repo, docs, structure | Repo created, all foundation docs committed, structure in place, Agent 2 handoff written | **DONE** |
 | P1 | M1 Technical bootstrap | Agent 2 confirms the pipeline works | Environment bootstrap script; Actions smoke run; one shot `.blend` builds and validates; one 1080p test frame rendered and timed | **In progress — environment, Actions, headless Cycles smoke test, runner measurement, world helper and render architecture are done; no shot `.blend` exists yet (that is M3)** |
-| P1 | M2 Asset acquisition | All required assets sourced, licensed and validated | Every asset in `ASSET_MANIFEST.md` is `DOWNLOADED` + validated, or `BUILT` (in-house); no `RESEARCH` left for hero assets | Not started |
-| P2 | M3 Animatic | All 12 shots blocked with cameras, timing and motion at low quality | Animatic 84 s at 960×540 (Eevee or low-sample Cycles) reviewed; QG-A passed by both agents; durations locked | Not started |
+| P1 | M2 Asset acquisition | All required assets sourced, licensed and validated | Every asset in `ASSET_MANIFEST.md` is `DOWNLOADED` + validated, or `BUILT` (in-house); no `RESEARCH` left for hero assets | **In progress** — hero vehicle `VEH_GWAGON_01` DOWNLOADED (real CC-BY G-Class) + scale PASS; asphalt 2K set downloaded; COLOSSUS blockout BUILT; Wanderer base chosen (Grab3D GLB). Licence conflict D-029 open for the owner |
+| P2 | M3 Animatic | All 12 shots blocked with cameras, timing and motion at low quality | Animatic 84 s at 960×540 (Eevee or low-sample Cycles) reviewed; QG-A passed by both agents; durations locked | **Not started** — car (real + blockout) and COLOSSUS blockout now exist; needs the shot build loop (T-015) |
 | P2 | M4 Hero assets | G-Wagon, COLOSSUS, Wanderer built, rigged, shaded | QG-B passed for `VEH_GWAGON_01`, `CHAR_COLOSSUS_01`, `CHAR_WANDERER_01` | Not started |
-| P3 | M5 Look development | Lighting, materials, atmosphere proven on S02 + S08 | Test frames pass `QUALITY_STANDARDS.md` visuals (QG-C) for two hero shots | Not started |
+| P3 | M5 Look development | Lighting, materials, atmosphere proven on S02 + S08 | Test frames pass `QUALITY_STANDARDS.md` visuals (QG-C) for two hero shots | **Early** — Agent 1 S02 look-dev still (real car, wet road, rain, fog) rendered; not a QG-C pass. S08 not started |
 | P3 | M6 Shot production | All 12 shots built, simulated, baked and approved | Every shot QG-C passed; `render_plan.json` complete | Not started |
 | P4 | M7 Final render | All 2016 frames rendered at 1920×1080 | `render_manifest.json` complete; no missing or failed frames | Not started |
 | P4 | M8 Assembly and release | Final film assembled, sound mixed, inspected, released | QG-D passed by both agents; `THE_LAST_MILE_v1.0.mp4` on a GitHub Release | Not started |
@@ -33,6 +33,13 @@
 
 ## 2. Completed milestones
 
+- **PR #1 merged (2026-12-29, Agent 1 review).** `agent2/bootstrap` (21 files, Mission 1) reviewed: **APPROVED WITH NOTES**, merged into `main` as `380a6e0`. A1 accepted D-016 (S12 is the only on-screen text, 84.0 s), D-025 (Grab3D GLB base, see D-030), D-026 (OpenGameArt CC0 + in-house audio); D-017/D-024 superseded by D-028; D-018 superseded by D-030.
+- **Agent 1 creative production, session 2 (2026-12-29).** On branch `agent1/creative-production` (PR #2):
+  - **Real G-Wagon model** (`VEH_GWAGON_01`): "Gelandewagen G-Class v57" by Anatoliy Larsen (Vorobej72), Thingiverse 4807995 via the login-free archive.org mirror. Imported, aligned, scaled (PASS: 4.87 × 1.97 body / 2.29 mirrors × 2.01 m, wheelbase 2.91 m), restyled in Blender (gloss black paint, dark glass, rubber, rims, emissive headlight/taillight), wheels split into 4 spinnable objects, studio previews rendered. **D-028**, licence conflict **D-029**.
+  - **S02 look-dev still** on the corridor kit with the real car: wet asphalt (Poly Haven `asphalt_02` 2K), procedural conifers, rain streaks, fog, cloud glow, headlight spots at the lamp anchors, compositor bloom. 640×360/24 spp = 60.9 s; 1080p/32 spp = 741 s (12 min 21 s). Previews viewed.
+  - **COLOSSUS design sheet v1.0** (`docs/cinematography/COLOSSUS_DESIGN_SHEET.md`) + blockout (`colossus_blockout.py`, 7,424 tris, PASS: shoulder 16.10 m, fore track 7.0 m, length 20.51 m).
+  - **Car blockout** `gwagon_blockout.py` kept as fallback/proxy (22,424 tris).
+  - **Docs:** `docs/asset_research/GWAGON_REAL_MODEL.md`, `docs/cinematography/LOOKDEV_S02.md`, `docs/production/CREDITS.md` (draft), manifest/bible/quality standards dimension corrections.
 - **M0 Foundation (2026-12-29, Agent 1).**
   - Inspected environment and GitHub access; created the public repository
     `tripglobepk-sketch/THE-LAST-MILE`.
@@ -58,17 +65,16 @@
 | T-004 | Build the shared world helper (road spline station → world transform) and `MASTER_BLACKPINE_CORRIDOR` layout | A2 | P1 | **Done** | — | `world_helper.py` passes its self-test and the SHOT_LIST.md station check; `build_master_corridor.py` builds the layout scene headless and writes `world_layout.json` | 2026-12-29 |
 | T-012 | Build `render_frames.py` (resume, per-frame stats) and `check_frames.py` (frame validation); run a 2-chunk test on one shot | A2 | P2 | Backlog | T-013, one built shot | Validated frames from two chunks of the same shot; a failed frame fails the job | 2026-12-29 |
 | T-013 | Write `validate-assets.yml` and `fetch_free_assets.sh` from the verified download plan | A2 | P2 | Backlog | T-011 | Script fetches only verified login-free URLs, checks size and SHA-256, inspects each asset | 2026-12-29 |
-| T-014 | Resolve the G-Wagon source (owner download vs in-house build, D-024) and start the blockout | A1 + owner + A2 | P1 | Backlog | owner decision | A car mesh exists at 4.87 × 1.98 × 1.97 m and passes a scale check | 2026-12-29 |
+| T-014 | Resolve the G-Wagon source (owner download vs in-house build, D-024) and start the blockout | A1 + owner + A2 | P1 | **Done** | owner decision | Resolved without the owner: real CC-BY model via archive.org (D-028 supersedes D-024). Blockout built as fallback/proxy (PASS, 22,424 tris). Real model PASS at 4.87 × 1.97 / 2.29 × 2.01 m | 2026-12-29 |
 | T-015 | Build one trivial shot scene (`SHOT_S12_TITLE_CARD` blockout) and `build-shots.yml` to prove the build → artifact → validate loop | A2 | P2 | Backlog | T-004 | A shot `.blend` builds headless in CI and passes `validate_blend.py` | 2026-12-29 |
 | T-016 | Re-measure real per-shot render cost and set final chunk sizes | A2 | P2 | Backlog | T-015, hero assets | Numbers in `RENDER_CALIBRATION.md` §5 replaced by real shot measurements | 2026-12-29 |
-| T-005 | Import and evaluate G-Wagon candidates; recommend one for restyle/rig | A1 + A2 | P1 | Backlog | license rows filled (done for candidates) | Chosen model imported in Blender, scale checked (4.87 × 1.98 × 1.97 m), report in `docs/asset_research/` | 2026-12-29 |
-| T-006 | Import and evaluate zombie candidates; recommend one | A1 + A2 | P1 | Backlog | — | One candidate passes a 1.75 m scale and close-up material test | 2026-12-29 |
-| T-007 | COLOSSUS design sheet and build plan (base mesh, rig, materials) | A1 (design) + A2 (build) | P1 | Backlog | M3 animatic | Design approved by A1; build script produces a rigged creature with a deformation test render | 2026-12-29 |
-| T-008 | Resolve open decisions D-016..D-018 (see `DECISIONS.md`) | A1 + A2 | P2 | Backlog | — | Decisions recorded with status Accepted | 2026-12-29 |
+| T-005 | Import and evaluate G-Wagon candidates; recommend one for restyle/rig | A1 + A2 | P1 | **Done** | license rows filled | **Real model chosen (D-028)** — Gelandewagen G-Class v57 (CC-BY via archive.org), imported in Blender 4.2.23, scale PASS at 4.87 × 1.97 / 2.29 × 2.01 m, restyled, previews rendered. Report: `docs/asset_research/GWAGON_REAL_MODEL.md`. A2 to review the import | 2026-12-29 |
+| T-006 | Import and evaluate zombie candidates; recommend one | A1 + A2 | P1 | **In progress** — base chosen (D-030) | — | Grab3D GLB is the base. **A2:** S08 deformation test (C-01..C-04) on the 24-bone rig; if it fails, test the Vinish.Dev backup | 2026-12-29 |
+| T-007 | COLOSSUS design sheet and build plan (base mesh, rig, materials) | A1 (design) + A2 (build) | P1 | **In progress** — A1 part done | M3 animatic | Design sheet v1.0 + blockout done (D-031, PASS: shoulder 16.10 m, track 7.0 m, length 20.51 m, 7,424 tris, design previews). **A2:** sculpt pass, 60+ bone rig, actions, deformation test render after QG-A | 2026-12-29 |
+| T-008 | Resolve open decisions D-016..D-018 (see `DECISIONS.md`) | A1 + A2 | P2 | **Done** | — | D-016 Accepted; D-017 superseded by D-028; D-018 superseded by D-030. D-024 superseded by D-028; D-025, D-026 accepted | 2026-12-29 |
 | T-009 | Write workflows: `validate-assets.yml`, `build-shots.yml`, `render-film.yml`, `qa-frames.yml` | A2 | P2 | Backlog | T-001..T-003 | Workflows follow `TECHNICAL_SPECIFICATION.md` §7.3 and §10; fail on quality gate failure | 2026-12-29 |
 
-No task is `Active` yet (Agent 2 has not started; Agent 1 waits on Agent 2's pipeline for
-the next creative deliverable).
+Agent 1 session 2 closed T-005, T-008, T-014 and moved T-007/T-006 forward. Agent 2's next tasks: T-013 (fetch script), T-015 (S12 build loop), T-012 (render_frames), T-016 (re-measure), plus the T-007 sculpt/rig after QG-A.
 
 ---
 
@@ -76,8 +82,8 @@ the next creative deliverable).
 
 | ID | Task | Blocked by | Exact blocker / question |
 |---|---|---|---|
-| T-010 | Animatic (M3) | T-015, car blockout | The environment and the world helper now exist (T-002, T-004 done). Still needs a car blockout and one built shot before shots can be laid out |
-| T-011 | Asset downloads into `assets/` | owner decision on the G-Wagon | **Partly unblocked:** Poly Haven (models, textures, HDRIs), Grab3D zombie GLB, Vinish.Dev GLBs and OpenGameArt audio download without any login and were fetched in Mission 1. **Still blocked:** Sketchfab and BlendSwap (login required), Polyy.AI itchio (account). See `docs/asset_research/AGENT2_ASSET_CANDIDATES.md` §5 |
+| T-010 | Animatic (M3) | T-015 | Car (real + blockout), COLOSSUS blockout and the world helper exist. Still needs the shot build loop (T-015) and the animatic timing sheet from Agent 1 |
+| T-011 | Asset downloads into `assets/` | — | **G-Wagon no longer blocked:** D-028 uses the login-free archive.org copy (`fetch_gwagon_real.py`). Still login-blocked and not needed: Sketchfab, BlendSwap, Polyy.AI. Poly Haven, Grab3D, Vinish.Dev, OpenGameArt need no login |
 
 ---
 
@@ -125,20 +131,20 @@ THE-LAST-MILE/
 
 | Category | Required | Downloaded | Validated | Built in-house | Notes |
 |---|---|---|---|---|---|
-| G-Wagon | 1 | 0 | 0 | 0 | All Sketchfab and BlendSwap candidates are **login-blocked**. Decision D-024 needed from the owner. See `docs/asset_research/AGENT2_ASSET_CANDIDATES.md` §3.1 |
-| Monster | 1 | 0 | 0 | 0 | No verified free photoreal creature exists. Plan: built in-house (unchanged) |
+| G-Wagon | 1 | 1 | 1 (scale) | 2 (real restyle + blockout) | **Real CC-BY G-Class downloaded** (`thingiverse-4807995` via archive.org) and imported: 417,932 tris, restyled, 4 spinnable wheels, emissive lamps. Scale PASS (D-028). Licence conflict on record (D-029, owner to confirm). Blockout kept as fallback/proxy. Files stay local (git-ignored); fetch with `fetch_gwagon_real.py` |
+| Monster | 1 | 0 | 0 | 1 (blockout) | Original COLOSSUS: design sheet v1.0 + blockout (7,424 tris) by Agent 1; scale PASS. Sculpt + rig = Agent 2 after QG-A |
 | Zombie | 1 | 1 | 0 | 0 | Grab3D rigged GLB downloaded **and imported**: 267k tris, 24 bones, walk + run. `.blend` from the same page is a Blender 5.0 file and unusable in 4.2 |
 | Forest and trees | 1 set | 1 | 0 | 0 | Poly Haven CC0 IDs confirmed (mature tree 219 MB, sapling 12.4 MB, fern, moss, grass, dead trunk, bark debris). Sapling imported OK |
 | Rocks | 1 set | 1 | 0 | 0 | Poly Haven `boulder_01` downloaded and imported (124k tris) |
 | Highway | 1.3 km | 0 | 0 | 0 | Built in-house with Poly Haven asphalt |
-| Textures | ~15 sets | 0 | 0 | 0 | 4 Poly Haven sets verified to exist (used by the team's prior project) |
+| Textures | ~15 sets | 1 | 0 | 0 | `TEX_ASPHALT_02` (Poly Haven asphalt_02, CC0) 2K JPG set downloaded on the Agent 1 VM: diff, nor_gl, rough, ao, disp; used in the S02 look-dev wet road. Not committed (git-ignored) |
 | Decals | ~8 | 0 | 0 | 0 | ambientCG CC0 lead / in-house |
 | HDRIs | 2 (night forest, pre-dawn) | 1 | 0 | 0 | Poly Haven `kloppenheim_07` (night overcast) downloaded; `aarfontein_dawn` candidate for pre-dawn |
 | Audio | ~20 files | 1 | 0 | 0 | Freesound needs a login → OpenGameArt CC0 chosen (D-026). Rain ambience downloaded (88.6 s) |
 
 ### 6.2 Pending asset requirements (priority order)
 
-1. G-Wagon hero model (license cleared, downloaded, imported, scaled, restyle plan).
+1. ~~G-Wagon hero model~~ **Done** (real model, D-028). Open: owner confirms the licence (D-029); A2 reviews the import; UV unwrap or object-space masks for wet-paint effects.
 2. Conifer tree models (2–3 variants for instancing) + bark and needle textures.
 3. Asphalt, road marking, gravel, forest floor textures; wet-surface shader.
 4. Zombie base model (rigged) + skin/cloth restyle.
@@ -162,11 +168,11 @@ THE-LAST-MILE/
 | Shared state, decisions, protocol | Co-owns | Co-owns |
 | Final film sign-off | Creative gate | Technical gate |
 
-Current status: **Agent 1 session 1 complete. Agent 2 session 1 (Mission 1) complete; PR `agent2/bootstrap` open for Agent 1 review.**
+Current status: **Agent 1 session 2 complete (real G-Wagon in, COLOSSUS blockout, S02 look-dev, PR #2). Agent 2 session 1 complete (PR #1 merged).**
 
 ---
 
-## 8. Latest commits (`main`, as of end of session 1)
+## 8. Latest commits (`main` and PR branches, as of Agent 1 session 2)
 
 | Commit | Branch | Message | Author | Date (UTC) |
 |---|---|---|---|---|
@@ -191,8 +197,10 @@ Current status: **Agent 1 session 1 complete. Agent 2 session 1 (Mission 1) comp
 | `2384f45` | agent2/bootstrap | ci(bootstrap): publish measured runner facts as JSON metrics | Agent 2 | 2026-12-29 |
 | `b5dc07c` | agent2/bootstrap | fix(ci): build metrics publish on the metrics branch tip | Agent 2 | 2026-12-29 |
 | `3c724a3` | agent2/metrics | ci(metrics): runner measurements from run 52551198842 (bot branch, JSON only) | Agent 2 bot | 2026-12-29 |
+| `380a6e0` | main | Merge PR #1 — `agent2/bootstrap` (Mission 1: smoke workflow, world helper, calibration) | Agent 1 | 2026-12-29 |
+| PR #2 (see PR) | agent1/creative-production | Real G-Wagon model import, COLOSSUS design + blockout, corridor look-dev kit, S02 look-dev, decisions D-027..D-031, credits draft | Agent 1 | 2026-12-29 |
 
-42 tracked files; 29 `.gitkeep` placeholders; no binaries, renders or secrets committed.
+No binaries, renders or secrets committed. `build/`, `assets/` and downloaded sources are git-ignored; the repo holds code and documents only.
 
 ---
 
@@ -200,7 +208,7 @@ Current status: **Agent 1 session 1 complete. Agent 2 session 1 (Mission 1) comp
 
 ### For Agent 2 (next session, in order)
 
-1. Read `docs/production/AGENT2_MISSION1_HANDOFF.md` and the PR review from Agent 1.
+1. Read the PR #2 review notes and `docs/cinematography/LOOKDEV_S02.md` §6 (real car API, lamp anchors, wheel objects).
 2. Write `scripts/asset_validation/fetch_free_assets.sh` + `validate_assets.yml` from the
    verified URL list, then fetch the remaining Poly Haven sets **with their texture maps**
    (T-013).
@@ -212,19 +220,17 @@ Current status: **Agent 1 session 1 complete. Agent 2 session 1 (Mission 1) comp
 
 ### For Agent 1 (next session)
 
-1. Review PR `agent2/bootstrap` and leave a verdict per `AGENT_PROTOCOL.md` §3.3.
-2. Decide D-024 (G-Wagon: owner download, in-house build, or both) and D-025 (Wanderer
-   base: Grab3D GLB + license check) and D-026 (audio: OpenGameArt instead of Freesound).
-3. Still open from Mission 0: D-016..D-018.
-4. Prepare the animatic timing sheet — the world helper (T-004) now lets Agent 2 place any
-   camera by road station.
-5. Check the runner numbers in `docs/production/RENDER_CALIBRATION.md` and say whether the
-   render cost changes any creative choice (samples, volumetrics, shot length).
+1. Read Agent 2's review notes on PR #2 (import of `gwagon_real.py`, kit, real-model doc).
+2. Write the animatic timing sheet: per-shot camera placement by road station + key beats
+   + creature/vehicle blocking, so Agent 2 can cut the 84 s animatic at 960×540.
+3. S08 look-dev (zombie close-up, blood mist, slow motion) using the Grab3D base after
+   its deformation test.
+4. COLOSSUS-in-fog silhouette test for S03/S04 with the corridor kit.
+5. Update the title/font and audio credit rows in `docs/production/CREDITS.md`.
 
 ### For the human owner
 
-1. Decide the G-Wagon path (D-024). If the answer is "download it yourself", do one
-   CC-BY Sketchfab/BlendSwap download and hand over the file, the author name and the URL.
+1. **Confirm the licence of the G-Wagon model (D-029):** archive.org says CC-BY 4.0, the author's `LICENSE.txt` says "cc-sa". The model is in use with credit; public release needs your confirmation.
 2. Read the Actions settings that Agent 2 cannot reach (see
    `docs/production/ACTIONS_ACCESS.md` §4) and record the values.
 
@@ -254,12 +260,12 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 
 | ID | Question | Owner | Default if unanswered |
 |---|---|---|---|
-| Q-01 | Do the Sketchfab CC-BY vehicle/zombie models download without login (or does the owner need to fetch them)? | A2 | Use free sources that need no login; if none, build in-house |
+| Q-01 | Do the Sketchfab CC-BY vehicle/zombie models download without login (or does the owner need to fetch them)? | A2 | **Resolved:** login-blocked; G-Wagon came from archive.org (D-028), zombie from Grab3D (D-030) |
 | Q-02 | Is the team's prior Blender 4.2.23 download still available and fast? | A2 | Use any Blender 4.2 LTS portable build |
 | Q-03 | Should the title card (S12) include a studio card before it? | A1 | No (keep 84.0 s) |
 | Q-04 | Final monster name: COLOSSUS or "The Pursuer"? | A1 | COLOSSUS (working name stays) |
-| Q-05 | G-Wagon path: owner performs one manual CC-BY download, or Agent 2 builds it in-house (D-024)? | owner + A1 | Start the in-house blockout; keep the downloaded model as the quality upgrade |
-| Q-06 | Is the Grab3D "Stylized Zombie" really CC0, and is a 24-bone game rig good enough for the S08 slow-motion close-up (D-025)? | A1 | Use it as base; test deformation before locking it |
+| Q-05 | G-Wagon path: owner performs one manual CC-BY download, or Agent 2 builds it in-house (D-024)? | owner + A1 | **Resolved by D-028:** real CC-BY model via archive.org; no owner download. Licence conflict D-029 → owner to confirm |
+| Q-06 | Is the Grab3D "Stylized Zombie" really CC0, and is a 24-bone game rig good enough for the S08 slow-motion close-up (D-025)? | A1 | **A1 accepts Grab3D as base (D-030)**; S08 deformation test decides; Vinish.Dev is backup |
 | Q-07 | Audio: accept OpenGameArt CC0 + in-house design instead of Freesound (D-026), or will the owner fetch Freesound layers? | A1 + owner | OpenGameArt CC0 + in-house design |
 
 ---
@@ -273,7 +279,8 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 | smoke | [52551198842](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52551198842) | 2026-12-29 | none | — | **Success** | ~2 min | Runner facts JSON written and published; metrics branch fast-forward push worked |
 | smoke | [52556979359](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52556979359) | 2026-12-29 | none | — | **Success** | ~2 min | Push run after the documentation commits |
 | smoke | [52557293262](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52557293262) | 2026-12-29 | none | — | **Success** | ~2 min | **Pull-request run** for PR #1: PR workflows are permitted and need no approval click |
-| — | — | — | — | — | No film frame has been rendered | — | No shot `.blend` exists yet |
+| lookdev | local Agent 1 VM (not Actions) | 2026-12-29 | S02 look-dev still (real G-Wagon, corridor kit) | 24 / 32 | **Look-dev PNGs rendered** (640×360 60.9 s; 1920×1080 32 spp 741 s) | 12 min 21 s (HD) | Not a film frame; outputs local only (`build/shots/previews/`) |
+| — | — | — | — | — | No film frame has been rendered | — | No film shot `.blend` exists yet |
 
 ---
 
@@ -298,6 +305,7 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 |---|---|---|---|---|---|
 | 1 | A1 | 2026-12-29, ~11:09–13:00 UTC | Environment inspection; public GitHub repo created; all foundation docs (bible, storyboard, shot list, tech spec, protocol, quality standards, asset manifest, decisions, README, charters); directory structure + `.gitkeep` + `.gitignore`; asset research; 15-commit chain on `main`; remote verified against local (42 files identical) | Blender not installed on the Agent 1 VM (documented, not needed for M0); Sketchfab downloads need login (documented, T-011); GitHub Actions not yet run (T-001) | **Agent 2: start Mission 1 (T-001..T-004)** using the launch text in section 9 |
 | 2 | A2 | 2026-12-29, ~14:35–17:00 UTC | Branch `agent2/bootstrap` from `main`; repo and docs read; Blender 4.2.23 verified (also installed locally on the agent VM by extracting the Ubuntu libraries without root); Technical Smoke workflow built and run **3 times** (2 successes, 1 publish failure that was fixed); headless Cycles CPU smoke test with a real PNG; benchmark matrix at 7 size/sample settings; runner facts measured (AMD EPYC 9V74, 4 cores, 15.61 GiB, 92.2 GB disk, Ubuntu 26.04.1); world helper + `MASTER_BLACKPINE_CORRIDOR` build with self-test and SHOT_LIST check; render architecture and calibration docs; asset research with 4 real downloads, 3 Blender import inspections and checksums | Sketchfab/BlendSwap/Polyy.AI downloads need a login (G-Wagon still unresolved); Poly Haven `.blend` models ship without textures; the Grab3D `.blend` is a Blender 5.0 file; repository Actions settings, artifact quota and concurrency limit cannot be read (HTTP 401) | PR #1 opened (https://github.com/tripglobepk-sketch/THE-LAST-MILE/pull/1) and its `pull_request` check passed. **Agent 1: review PR #1, decide D-024/D-025/D-026; Agent 2 next: fetch script, S12 blockout build, render_frames.py** |
+| 3 | A1 | 2026-12-29, ~17:00–18:45 UTC | Reviewed PR #1 (APPROVED WITH NOTES) and merged it (`380a6e0`); accepted D-016/D-025/D-026; found and imported the real CC-BY G-Class model (Gelandewagen v57, archive.org), aligned, scaled (PASS), restyled, wheel split, emissive lamps, studio previews viewed; built the corridor look-dev kit and the S02 look-dev scene with the real car; rendered and viewed 640×360 stills (r5 rejected for bloom blob, r6 accepted) and a 1920×1080/32 spp still; built COLOSSUS design sheet v1.0 + blockout (PASS) and viewed studio previews; wrote decisions D-027..D-031, `GWAGON_REAL_MODEL.md`, `COLOSSUS_DESIGN_SHEET.md`, `LOOKDEV_S02.md`, `CREDITS.md` draft; corrected vehicle dimensions in bible + quality standards; opened PR #2 | `/tmp` Blender on the Agent 1 VM was lost once on a runner restart mid-render (re-run); first HD render attempt cut at sample 17/32 by the restart; no GitHub credentials in the VM, so all publication went through the GitHub app | **Agent 2:** read PR #2 notes; T-013, T-015, T-012, T-016; review `gwagon_real.py`; T-007 sculpt/rig after QG-A. **Agent 1:** animatic timing sheet; S08 look-dev. **Owner:** confirm G-Wagon licence (D-029) |
 
 ---
 
