@@ -1,0 +1,81 @@
+{
+  "shot": "S02_THE_BLACK_WAGON",
+  "kind": "Agent 1 look-dev still (not a film frame)",
+  "date_utc": "2026-12-29",
+  "blender": "4.2.23 LTS",
+  "engine": "Cycles CPU",
+  "device": "2 vCPU VM, no GPU",
+  "car": "VEH_GWAGON_01 real model (417,932 tris) + 2 emissive lamp lens discs",
+  "hd": {
+    "output": "build/shots/previews/S02_lookdev_1080p.png",
+    "width": 1920,
+    "height": 1080,
+    "samples": 32,
+    "render_seconds": 741.06,
+    "bytes": 2022800
+  },
+  "stills": [
+    {
+      "run": "r1",
+      "car": "blockout",
+      "res": "480x270",
+      "spp": 16,
+      "verdict": "rejected \u2014 over-exposed"
+    },
+    {
+      "run": "r2",
+      "car": "blockout",
+      "res": "480x270",
+      "spp": 16,
+      "seconds": 25.6,
+      "verdict": "night mood ok"
+    },
+    {
+      "run": "r3",
+      "car": "blockout",
+      "res": "640x360",
+      "spp": 24,
+      "seconds": 82.7,
+      "verdict": "blockout reference"
+    },
+    {
+      "run": "r5",
+      "car": "real",
+      "res": "640x360",
+      "spp": 24,
+      "seconds": 64.34,
+      "verdict": "rejected \u2014 bloom blob hid the car front (lens emission 60, bloom mix -0.25)"
+    },
+    {
+      "run": "r6",
+      "car": "real",
+      "res": "640x360",
+      "spp": 24,
+      "seconds": 60.93,
+      "verdict": "accepted look-dev still"
+    },
+    {
+      "run": "hd",
+      "car": "real",
+      "res": "1920x1080",
+      "spp": 32,
+      "seconds": 741.06,
+      "verdict": "accepted look-dev reference; defects: low-poly tree facets, large lamp halos"
+    }
+  ],
+  "settings": {
+    "exposure": 1.05,
+    "fog_density": 0.0055,
+    "headlight_w": 420.0,
+    "lens_emission": 16.0,
+    "bloom": {
+      "threshold": 1.0,
+      "size": 6,
+      "mix": -0.6
+    },
+    "camera_mm": 30,
+    "fstop": 2.8
+  },
+  "outputs_committed": false,
+  "note": "Renders and .blend files stay local (git-ignored). Numbers are from the Agent 1 VM logs."
+}
