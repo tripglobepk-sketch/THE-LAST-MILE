@@ -5,7 +5,7 @@
   "kernel": "7.0.0-1024-azure",
   "runner_image_os": "ubuntu26",
   "runner_image_version": "20261214.36.1",
-  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "cpu_model": "AMD EPYC 9V45 96-Core Processor",
   "logical_cores": 4,
   "mem_total_gib": 15.61,
   "swap_total_gib": 3.0,
@@ -13,6 +13,6 @@
   "disk_free_gib": 92.2,
   "python": "3.14.4",
   "blender_target": "4.2.23",
-  "github_runner_name": "GitHub Actions 1000000204",
+  "github_runner_name": "GitHub Actions 1000000206",
   "github_event": "push"
 }
