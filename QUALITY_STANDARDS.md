@@ -62,7 +62,7 @@ A material is photoreal when a viewer cannot tell how it was made. Minimum crite
 | # | Standard | Reference values |
 |---|---|---|
 | S-01 | World scale | 1 Blender unit = 1 m. Everything in real-world size |
-| S-02 | G-Wagon | 4.87 m long × 1.98 m wide × 1.97 m high, wheelbase 2.89 m, tire diameter about 0.80 m |
+| S-02 | G-Wagon | 4.87 m long × 1.97 m body width (2.29 m over the mirrors) × 2.01 m high, wheelbase 2.91 m, tire diameter about 0.80 m. Measured on the imported model `VEH_GWAGON_01` (D-028). Tolerance ±2 cm |
 | S-03 | Lane and car | Lane width 3.5 m. The car is about half a lane wide and has clear margin on both sides |
 | S-04 | Wanderer | 1.75 m tall. Its head reaches about the middle of the G-Wagon's windshield; its waist about the bonnet height |
 | S-05 | COLOSSUS | 16–18 m at the shoulder. Standing beside the road it is 4–5 times the height of the G-Wagon; it is clearly taller than 30 m trees when upright |
