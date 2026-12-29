@@ -182,11 +182,11 @@ def wet_asphalt_material(name="MAT_ENV_Asphalt_Wet", tex_dir=TEX_ASPHALT, tile=4
     return mat
 
 
-def road_paint_material(name="MAT_ENV_RoadPaint_Wet", worn=0.55):
+def road_paint_material(name="MAT_ENV_RoadPaint_Wet", worn=0.80):
     mat = _mat(name)
     nt = mat.node_tree
     bsdf = _bsdf(mat)
-    _set(bsdf, metallic=0.0, rough=0.42, coat=0.5, coat_rough=0.06)
+    _set(bsdf, metallic=0.0, rough=0.46, coat=0.45, coat_rough=0.08)
     tc = nt.nodes.new("ShaderNodeTexCoord")
     noise = nt.nodes.new("ShaderNodeTexNoise")
     noise.inputs["Scale"].default_value = 2.2
@@ -196,9 +196,9 @@ def road_paint_material(name="MAT_ENV_RoadPaint_Wet", worn=0.55):
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.name = "ColorRamp_PaintWear"
     ramp.color_ramp.elements[0].position = 0.36 + worn * 0.25
-    ramp.color_ramp.elements[0].color = (0.55, 0.56, 0.53, 1.0)
+    ramp.color_ramp.elements[0].color = (0.30, 0.31, 0.29, 1.0)
     ramp.color_ramp.elements[1].position = 0.62 + worn * 0.25
-    ramp.color_ramp.elements[1].color = (0.14, 0.15, 0.15, 1.0)
+    ramp.color_ramp.elements[1].color = (0.065, 0.070, 0.070, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     return mat
@@ -302,7 +302,7 @@ def conifer_materials():
     return bark, needles
 
 
-def rain_material(name="MAT_FX_RainStreaks"):
+def rain_material(name="MAT_FX_RainStreaks", alpha=0.55):
     mat = _mat(name)
     nt = mat.node_tree
     nodes, links = nt.nodes, nt.links
@@ -314,7 +314,7 @@ def rain_material(name="MAT_FX_RainStreaks"):
     gloss = nodes.new("ShaderNodeBsdfPrincipled")
     _set(gloss, base=(0.82, 0.88, 0.95), rough=0.06, metallic=0.0, ior=1.33,
          transmission=0.85)
-    mix.inputs[0].default_value = 0.55
+    mix.inputs[0].default_value = float(alpha)
     links.new(transp.outputs[0], mix.inputs[1])
     links.new(gloss.outputs[0], mix.inputs[2])
     links.new(mix.outputs[0], out.inputs["Surface"])
