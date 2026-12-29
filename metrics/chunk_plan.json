@@ -2,7 +2,7 @@
   "schema": "tlm-chunk-plan/1",
   "method": "measured 1920x1080 corridor probe",
   "anchor": {
-    "seconds": 115.824,
+    "seconds": 84.501,
     "samples": 16,
     "measured_resolution": [
       1920,
@@ -29,32 +29,32 @@
     "A": {
       "samples": 128,
       "target_minutes": 75,
-      "seconds_per_frame": 926.6,
-      "frames_per_chunk": 4,
-      "chunk_minutes": 61.8,
+      "seconds_per_frame": 676.0,
+      "frames_per_chunk": 6,
+      "chunk_minutes": 67.6,
       "within_job_budget": true
     },
     "B": {
       "samples": 96,
       "target_minutes": 75,
-      "seconds_per_frame": 694.9,
-      "frames_per_chunk": 6,
-      "chunk_minutes": 69.5,
+      "seconds_per_frame": 507.0,
+      "frames_per_chunk": 8,
+      "chunk_minutes": 67.6,
       "within_job_budget": true
     },
     "C": {
       "samples": 96,
       "target_minutes": 60,
-      "seconds_per_frame": 694.9,
-      "frames_per_chunk": 5,
-      "chunk_minutes": 57.9,
+      "seconds_per_frame": 507.0,
+      "frames_per_chunk": 7,
+      "chunk_minutes": 59.2,
       "within_job_budget": true
     }
   },
   "film_estimate": {
     "total_frames": 2016,
-    "chunks_if_all_tier_A": 504,
-    "wall_hours_if_all_tier_A_serial": 518.9,
+    "chunks_if_all_tier_A": 336,
+    "wall_hours_if_all_tier_A_serial": 378.6,
     "note": "Serial wall time. Parallel chunk jobs reduce it. This is an estimate, not a promise."
   }
 }
