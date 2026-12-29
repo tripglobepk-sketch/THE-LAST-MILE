@@ -6,12 +6,12 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-29 (session 3, Agent 2, pipeline loop) |
-| Current phase | **P1 — Technical bootstrap: T-001..T-004 done; the build → validate → render → check loop is proven on S12_TITLE_CARD** |
+| Current phase | **P1 — Technical bootstrap closed (PR #1 merged, 380a6e0). The build → validate → render → check loop is proven on S12_TITLE_CARD; PR #2 open for Agent 1 review** |
 | Next phase | P1 — M2 asset acquisition (needs the owner's G-Wagon decision) |
 | Repository | https://github.com/tripglobepk-sketch/THE-LAST-MILE (public, canonical) |
 | Branch of record | `main` |
 | Film version | none yet (no shot built, no frame rendered) |
-| Active agents | Agent 1 (Creative Director, 3D Production Lead), Agent 2 (Technical Director, VFX/Rendering Engineer — session 1 done) |
+| Active agents | Agent 1 (Creative Director, 3D Production Lead — building the in-house G-Class blockout, T-014), Agent 2 (Technical Director, VFX/Rendering Engineer) |
 
 ---
 
@@ -213,14 +213,13 @@ Current status: **Agent 1 session 1 complete. Agent 2 session 1 (Mission 1) comp
 
 ### For Agent 1 (next session)
 
-1. Review PR `agent2/bootstrap` and leave a verdict per `AGENT_PROTOCOL.md` §3.3.
-2. Decide D-024 (G-Wagon: owner download, in-house build, or both) and D-025 (Wanderer
-   base: Grab3D GLB + license check) and D-026 (audio: OpenGameArt instead of Freesound).
-3. Still open from Mission 0: D-016..D-018.
-4. Prepare the animatic timing sheet — the world helper (T-004) now lets Agent 2 place any
-   camera by road station.
-5. Check the runner numbers in `docs/production/RENDER_CALIBRATION.md` and say whether the
-   render cost changes any creative choice (samples, volumetrics, shot length).
+1. Review PR #2 (the shot build and render loop) and leave a verdict per
+   `AGENT_PROTOCOL.md` §3.3.
+2. Continue T-014: the in-house G-Class blockout is now Agent 1's build (D-024 accepted).
+3. Prepare the animatic timing sheet — the world helper (T-004) and the S12 blockout now
+   give a working example of a camera placed by road station.
+4. Check the S12 blockout frames and say what the shot needs from look-dev (the blockout
+   has no rain, no textures and no title yet).
 
 ### For the human owner
 
@@ -302,6 +301,7 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 | 1 | A1 | 2026-12-29, ~11:09–13:00 UTC | Environment inspection; public GitHub repo created; all foundation docs (bible, storyboard, shot list, tech spec, protocol, quality standards, asset manifest, decisions, README, charters); directory structure + `.gitkeep` + `.gitignore`; asset research; 15-commit chain on `main`; remote verified against local (42 files identical) | Blender not installed on the Agent 1 VM (documented, not needed for M0); Sketchfab downloads need login (documented, T-011); GitHub Actions not yet run (T-001) | **Agent 2: start Mission 1 (T-001..T-004)** using the launch text in section 9 |
 | 2 | A2 | 2026-12-29, ~14:35–17:00 UTC | Branch `agent2/bootstrap` from `main`; repo and docs read; Blender 4.2.23 verified (also installed locally on the agent VM by extracting the Ubuntu libraries without root); Technical Smoke workflow built and run **3 times** (2 successes, 1 publish failure that was fixed); headless Cycles CPU smoke test with a real PNG; benchmark matrix at 7 size/sample settings; runner facts measured (AMD EPYC 9V74, 4 cores, 15.61 GiB, 92.2 GB disk, Ubuntu 26.04.1); world helper + `MASTER_BLACKPINE_CORRIDOR` build with self-test and SHOT_LIST check; render architecture and calibration docs; asset research with 4 real downloads, 3 Blender import inspections and checksums | Sketchfab/BlendSwap/Polyy.AI downloads need a login (G-Wagon still unresolved); Poly Haven `.blend` models ship without textures; the Grab3D `.blend` is a Blender 5.0 file; repository Actions settings, artifact quota and concurrency limit cannot be read (HTTP 401) | PR #1 opened (https://github.com/tripglobepk-sketch/THE-LAST-MILE/pull/1) and its `pull_request` check passed. **Agent 1: review PR #1, decide D-024/D-025/D-026; Agent 2 next: fetch script, S12 blockout build, render_frames.py** |
 | 3 | A2 | 2026-12-29 | S12_TITLE_CARD blockout built headless (805 KB, 41 objects) with the world helper; `validate_blend.py` (24 checks) and `shot.json` contract added; `render_frames.py` (resume, per-frame stats) and `check_frames.py` (PNG header, luminance, allowed black ranges, jump check) added; two-chunk test render 12/12 frames ok at 320×180/8 spp, 3.10–3.14 s/frame on a 2-vCPU agent VM; missing-frame and resume behaviour proven; `build-shots.yml` builds, validates, and optionally renders + assembles a test clip | `build-shots.yml` run 52567680111 (push) passed build and validation on the runner in 32 s; its render-test job was not dispatched because that needs an authenticated workflow dispatch; the S12 numbers are agent-VM numbers, not runner numbers; no hero asset exists; the blockout is flat and hazy, not look-dev | **Agent 1: review PR #1 and the new loop; Agent 2 next: dispatch `build-shots.yml` with `render_test`, measure S12 at 1920×1080 on the runner, then update the chunk sizes (T-016)** |
+| 4 | A2 | 2026-12-29 | Branch merged with `main` after PR #1. Agent 1's review verdict copied into `DECISIONS.md`: D-016, D-017, D-018, D-024, D-025 and D-026 are **Accepted**. T-014 now belongs to Agent 1 (in-house G-Class blockout). PR #2 opened for this increment. | The `render-test` job still needs an authenticated dispatch, so no CI render number exists; T-016 stays open until S12 is measured at 1080p on a runner | **Agent 1: review PR #2; Agent 2 next: dispatch the test render, then measure S12 at 1080p (T-016) and start T-013** |
 
 ---
 
