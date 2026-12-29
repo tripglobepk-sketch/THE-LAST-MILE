@@ -1,0 +1,60 @@
+{
+  "schema": "tlm-chunk-plan/1",
+  "method": "measured 1920x1080 corridor probe",
+  "anchor": {
+    "seconds": 54.44,
+    "samples": 16,
+    "measured_resolution": [
+      1920,
+      1080
+    ],
+    "target_resolution": [
+      1920,
+      1080
+    ]
+  },
+  "assumptions": [
+    "linear scaling in samples (adaptive sampling usually makes this an over-estimate)",
+    "linear scaling in pixels when the anchor is not 1080p",
+    "render time per frame is assumed constant inside a shot",
+    "denoising cost is included in the measured anchor",
+    "stand-in scene, not a built film shot: re-calibrate per shot"
+  ],
+  "policy": {
+    "job_timeout_minutes": 330,
+    "hard_max_frames_per_chunk": 48,
+    "min_frames_per_chunk": 4
+  },
+  "tiers": {
+    "A": {
+      "samples": 128,
+      "target_minutes": 75,
+      "seconds_per_frame": 435.5,
+      "frames_per_chunk": 10,
+      "chunk_minutes": 72.6,
+      "within_job_budget": true
+    },
+    "B": {
+      "samples": 96,
+      "target_minutes": 75,
+      "seconds_per_frame": 326.6,
+      "frames_per_chunk": 13,
+      "chunk_minutes": 70.8,
+      "within_job_budget": true
+    },
+    "C": {
+      "samples": 96,
+      "target_minutes": 60,
+      "seconds_per_frame": 326.6,
+      "frames_per_chunk": 11,
+      "chunk_minutes": 59.9,
+      "within_job_budget": true
+    }
+  },
+  "film_estimate": {
+    "total_frames": 2016,
+    "chunks_if_all_tier_A": 202,
+    "wall_hours_if_all_tier_A_serial": 243.9,
+    "note": "Serial wall time. Parallel chunk jobs reduce it. This is an estimate, not a promise."
+  }
+}
