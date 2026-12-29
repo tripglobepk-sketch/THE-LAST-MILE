@@ -40,9 +40,11 @@
     2016 frames, 84.0 s), `TECHNICAL_SPECIFICATION.md`, `AGENT_PROTOCOL.md`,
     `QUALITY_STANDARDS.md`, `ASSET_MANIFEST.md`, `DECISIONS.md`, `README.md`,
     `agents/agent_1_creative.md`, `agents/agent_2_technical.md`.
-  - Created the full directory structure with `.gitkeep` files and `.gitignore`.
-  - Initial asset research (candidate sources and licenses recorded; **no asset downloaded
-    yet**).
+  - Created the full directory structure with `.gitkeep` files and `.gitignore`
+    (42 tracked files, 29 `.gitkeep`).
+  - Initial asset research (50 register rows: candidate sources and licenses recorded;
+    **no asset downloaded yet**).
+  - Published through the GitHub app as the commit chain in section 8 (15 commits so far).
 
 ---
 
@@ -118,7 +120,7 @@ THE-LAST-MILE/
 
 | Category | Required | Downloaded | Validated | Built in-house | Notes |
 |---|---|---|---|---|---|
-| G-Wagon | 1 | 0 | 0 | 0 | 5 candidates researched (CC-BY). See `ASSET_MANIFEST.md` |
+| G-Wagon | 1 | 0 | 0 | 0 | 4 candidates researched (CC-BY) + rig row. See `ASSET_MANIFEST.md` |
 | Monster | 1 | 0 | 0 | 0 | No verified free asset. Plan: built in-house |
 | Zombie | 1 | 0 | 0 | 0 | 5 candidates researched (CC0 / CC-BY) |
 | Forest and trees | 1 set | 0 | 0 | 0 | Poly Haven CC0 is the lead source; exact model IDs to confirm |
@@ -159,11 +161,28 @@ Current status: **Agent 1 active (session 1 complete). Agent 2 not started.**
 
 ---
 
-## 8. Latest commits
+## 8. Latest commits (`main`, as of end of session 1)
 
 | Commit | Branch | Message | Author | Date (UTC) |
 |---|---|---|---|---|
-| (see `git log main` — filled in section 11 after publish) | main | — | — | — |
+| `eff1034` | main | Initial commit (GitHub repo creation with auto-init README) | GitHub | 2026-12-29 |
+| `1014f8a` | main | docs(tech): add quality standards and decision log | Agent 1 | 2026-12-29 |
+| `6f4becc` | main | docs(tech): add quality standards — acceptance criteria and final inspection | Agent 1 | 2026-12-29 |
+| `4d56780` | main | docs(creative): add project bible - vision, story, cast, world, cinematography | Agent 1 | 2026-12-29 |
+| `4ae5f8d` | main | docs(creative): add storyboard - text boards for all 12 shots | Agent 1 | 2026-12-29 |
+| `140b0ca` | main | docs(tech): add agent collaboration protocol | Agent 1 | 2026-12-29 |
+| `9c39a3a` | main | chore(repo): add studio directory structure, .gitkeep placeholders and .gitignore | Agent 1 | 2026-12-29 |
+| `e98317c` | main | docs: add README - project entry point and Agent 2 launch text | Agent 1 | 2026-12-29 |
+| `77f4a61` | main | docs(state): add production state - phases, tasks, risks, session log | Agent 1 | 2026-12-29 |
+| `3583134` | main | docs(agents): add Agent 1 charter | Agent 1 | 2026-12-29 |
+| `ac78e63` | main | docs(agents): add Agent 2 handoff specification | Agent 1 | 2026-12-29 |
+| `cfa0b4e` | main | docs(creative): add asset manifest - register, sources, licenses, status | Agent 1 | 2026-12-29 |
+| `8344657` | main | docs(tech): add technical specification - pipeline architecture | Agent 1 | 2026-12-29 |
+| `51e0e84` | main | docs(creative): add shot list - production fields for all 12 shots | Agent 1 | 2026-12-29 |
+| `a657e02` | main | docs(creative): complete shot list - add S08-S12 and production notes | Agent 1 | 2026-12-29 |
+| this commit | main | docs(state): record foundation commit log and session 1 end | Agent 1 | 2026-12-29 |
+
+42 tracked files; 29 `.gitkeep` placeholders; no binaries, renders or secrets committed.
 
 ---
 
@@ -251,7 +270,7 @@ PRODUCTION_STATE.md and DECISIONS.md, and leave a handoff note for Agent 1.
 
 | Session | Agent | Date (UTC) | Done | Failed / blocked | Handoff |
 |---|---|---|---|---|---|
-| 1 | A1 | 2026-12-29, started ~11:09 UTC | Environment inspection; GitHub repo created; all foundation docs; structure; manifest research; first commit chain on `main` | Blender not installed on the Agent 1 VM (documented, not needed for M0); Sketchfab downloads need login (documented, T-011) | Agent 2: start Mission 1 (T-001..T-004) |
+| 1 | A1 | 2026-12-29, ~11:09–13:00 UTC | Environment inspection; public GitHub repo created; all foundation docs (bible, storyboard, shot list, tech spec, protocol, quality standards, asset manifest, decisions, README, charters); directory structure + `.gitkeep` + `.gitignore`; asset research; 15-commit chain on `main`; remote verified against local (42 files identical) | Blender not installed on the Agent 1 VM (documented, not needed for M0); Sketchfab downloads need login (documented, T-011); GitHub Actions not yet run (T-001) | **Agent 2: start Mission 1 (T-001..T-004)** using the launch text in section 9 |
 
 ---
 
