@@ -103,8 +103,11 @@ film's look from it.
 1. Real per-frame cost at 1920×1080 with 96–128 samples, on a 4-core runner.
    The chunk sizes in `RENDER_CALIBRATION.md` §4 are still the stand-in probe's
    numbers (D-022). T-016 stays open until S12 and one hero shot are measured.
-2. The `render-test` job has not run on GitHub Actions yet. The first dispatch
-   is the proof; record its URL in `PRODUCTION_STATE.md` §11.
+2. The `render-test` job has not run on GitHub Actions yet. The push run
+   [52567680111](https://github.com/tripglobepk-sketch/THE-LAST-MILE/actions/runs/52567680111)
+   passed build and validation on a 4-core runner in 32 s, but the test render
+   needs an authenticated `workflow_dispatch`. The first dispatch is the proof;
+   record its URL in `PRODUCTION_STATE.md` §11.
 3. Chunk failure recovery across jobs: resume is proven inside one job. Re-running
    a failed job alone keeps its artifact only if the artifact step uploads what
    already exists (it does, because frames are written to disk and uploaded with
