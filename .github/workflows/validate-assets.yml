@@ -1,0 +1,159 @@
+# ============================================================
+# THE LAST MILE — Validate Assets (T-013)
+#
+#   fetch     download the login-free assets with their texture maps
+#   inspect   open each asset in Blender 4.2 and prove it is complete
+#
+# It fails when a download is missing or has the wrong size or hash, and
+# when a Poly Haven .blend still misses its texture files.
+# Downloads are never committed; reports are uploaded as artifacts.
+# ============================================================
+name: Validate Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Asset IDs to fetch, comma separated (empty = all)"
+        type: string
+        default: ""
+  push:
+    branches:
+      - "agent2/**"
+    paths:
+      - "scripts/asset_validation/fetch_free_assets.sh"
+      - "scripts/asset_validation/inspect_asset.py"
+      - ".github/workflows/validate-assets.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-assets-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LM_BLENDER_VERSION: "4.2.23"
+  LM_TOOLS_DIR: ${{ github.workspace }}/lm_tools
+  PYTHONUNBUFFERED: "1"
+  DEST: build/assets
+
+jobs:
+  fetch-and-inspect:
+    name: Fetch and inspect free assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--dest "$DEST")
+          if [ -n "${{ inputs.only }}" ]; then
+            args+=(--only "${{ inputs.only }}")
+          fi
+          bash scripts/asset_validation/fetch_free_assets.sh "${args[@]}" \
+            2>&1 | tee fetch_free_assets.log
+          grep -q "FETCH_FREE_ASSETS_OK" fetch_free_assets.log || { echo "fetch did not report OK"; exit 1; }
+          {
+            echo "### Fetched assets"
+            grep "^FETCH_OK" fetch_free_assets.log | sed 's/^/- /'
+            echo "- footprint: $(du -sh "$DEST" | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the stored files again
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/asset_validation/fetch_free_assets.sh --dest "$DEST" --verify-only \
+            2>&1 | tee verify_assets.log
+          grep -q "FETCH_FREE_ASSETS_OK" verify_assets.log || { echo "re-check failed"; exit 1; }
+
+      - name: Install Blender 4.2 LTS
+        shell: bash
+        run: bash scripts/utilities/setup_env.sh
+
+      - name: Inspect assets in Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BLENDER_BIN:?BLENDER_BIN not set by setup_env.sh}"
+          mkdir -p build/asset_reports
+          shopt -s nullglob
+          found=0
+          for file in "$DEST"/*/*.blend "$DEST"/*/*.glb; do
+            [ -e "$file" ] || continue
+            found=$((found + 1))
+            id=$(basename "$(dirname "$file")")
+            report="build/asset_reports/inspect_$id.json"
+            "$BLENDER_BIN" -b --factory-startup --python-exit-code 1 \
+              --python scripts/asset_validation/inspect_asset.py -- \
+              --file "$file" --asset-id "$id" --out "$report" \
+              2>&1 | tee "build/asset_reports/$id.log"
+            grep -q "INSPECT_REPORT" "build/asset_reports/$id.log" || { echo "inspect failed for $id"; exit 1; }
+          done
+          [ "$found" -gt 0 ] || { echo "no asset to inspect"; exit 1; }
+
+      - name: Gate on the inspection reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, json, sys
+
+          rows = []
+          bad = 0
+          for path in sorted(glob.glob("build/asset_reports/inspect_*.json")):
+              d = json.load(open(path, encoding="utf-8"))
+              missing = d.get("missing_external_files") or []
+              ok = bool(d.get("ok")) and d.get("triangles", 0) > 0 and not missing
+              bad += 0 if ok else 1
+              rows.append("| %s | %s | %s | %s | %s | %s |" % (
+                  d.get("asset_id"), "PASS" if ok else "FAIL",
+                  d.get("triangles"), d.get("materials"),
+                  len(missing), d.get("error", "")))
+              if not ok:
+                  print("ASSET_FAILED %s missing=%s error=%s" % (
+                      d.get("asset_id"), missing, d.get("error", "")), file=sys.stderr)
+          print("| Asset | Result | Triangles | Materials | Missing files | Error |")
+          print("|---|---|---|---|---|---|")
+          print("\n".join(rows))
+          print("ASSET_INSPECTION_%s" % ("OK" if bad == 0 else "FAILED"))
+          sys.exit(0 if bad == 0 else 1)
+          PY
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "### Asset inspection"
+            python3 - <<'PY' || true
+          import glob, json
+          print("| Asset | Result | Triangles | Materials | Missing files |")
+          print("|---|---|---|---|---|")
+          for path in sorted(glob.glob("build/asset_reports/inspect_*.json")):
+              d = json.load(open(path, encoding="utf-8"))
+              missing = d.get("missing_external_files") or []
+              ok = d.get("ok") and d.get("triangles", 0) > 0 and not missing
+              print("| %s | %s | %s | %s | %s |" % (d.get("asset_id"),
+                    "PASS" if ok else "FAIL", d.get("triangles"),
+                    d.get("materials"), len(missing)))
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asset-reports-${{ github.run_id }}
+          path: |
+            build/asset_reports
+            fetch_free_assets.log
+            verify_assets.log
+          retention-days: 5
+          if-no-files-found: warn
